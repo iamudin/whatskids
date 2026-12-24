@@ -16,7 +16,7 @@ class ProfileEntityTest {
     fun profileSurvivesTheRoundTrip() {
         val new = NewChildProfile("Budi", Avatar.FOX, AgeGroup.FOUR_TO_FIVE, LearningLanguage.ENGLISH)
 
-        val stored = new.toEntity().copy(id = 7).toDomain()
+        val stored = new.toEntity(updatedAt = 1).copy(id = 7).toDomain()
 
         assertEquals(7L, stored.id)
         assertEquals(new, NewChildProfile(stored.nickname, stored.avatar, stored.ageGroup, stored.language))

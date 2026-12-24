@@ -59,7 +59,7 @@ internal fun PlayerControls(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(state.video.visuals().titleRes),
+                text = state.title ?: stringResource(state.video.visuals().titleRes),
                 style = MaterialTheme.typography.titleMedium,
                 color = WhatsKidsColors.White,
             )

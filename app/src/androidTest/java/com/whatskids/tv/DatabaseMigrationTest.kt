@@ -38,7 +38,7 @@ class DatabaseMigrationTest {
                     "VALUES (3, 'Budi', 'fox', '4-5', 'id')",
             )
         }
-        helper.runMigrationsAndValidate(TEST_DATABASE, 4, true).close()
+        helper.runMigrationsAndValidate(TEST_DATABASE, 5, true).close()
 
         val database = Room
             .databaseBuilder(instrumentation.targetContext, WhatsKidsDatabase::class.java, TEST_DATABASE)
@@ -67,6 +67,10 @@ class DatabaseMigrationTest {
             val watched = videos.observeHistory(profile.id).first().single()
             assertEquals(9_000L, watched.positionMs)
             assertEquals(true, watched.isFavorite)
+
+            // Data lama dianggap belum tersalin ke akun orang tua.
+            assertEquals(true, database.syncDao().lessons(profile.id).single().isUnsent)
+            assertEquals("", database.syncDao().profiles().single().accountUid)
 
             assertEquals("rb....", artworks.observeArtworks(profile.id).first().single().cells)
         } finally {

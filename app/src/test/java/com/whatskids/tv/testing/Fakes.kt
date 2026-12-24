@@ -70,6 +70,8 @@ class FakeProfileRepository(initial: List<ChildProfile> = emptyList()) : Profile
         profiles.update { it + child }
         return id
     }
+
+    override suspend fun deleteProfile(id: Long) = profiles.update { list -> list.filter { it.id != id } }
 }
 
 /** Satu anak saja. Entri terbaru selalu berada di depan. */

@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 6 (Cinema & Activities)**.
+Package: `com.whatskids.tv`. Status: **Phase 7 (Firebase & Offline)**.
 
 ## Menjalankan
 
@@ -37,6 +37,8 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
   dilanjutkan dari posisi terakhir. Semua video ada di dalam aplikasi, jadi bisa ditonton tanpa internet.
 - Aktivitas: 5 rangkaian gerak bersama Bimo yang maju sendiri, dan panduan kebiasaan baik. Anak sendiri yang
   menandai kebiasaan hari ini; TV tidak memeriksa apa pun.
+- Sinkronisasi antar TV dan katalog video dari cloud, aktif bila Firebase dipasang. Caranya ada di
+  [`firebase/README.md`](firebase/README.md). Tanpa Firebase, semua data tetap di TV.
 - Materi tersedia dalam bahasa Indonesia dan Inggris, mengikuti bahasa belajar di profil.
 - Progress per anak, baris Lanjutkan belajar, dan pelajaran yang dilanjutkan dari kartu terakhir.
 - Fokus kembali ke kartu yang sama setelah tombol Back.
@@ -45,6 +47,7 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 ## Yang masih sementara
 
 - Tombol orang tua membuka layar sementara. Parent Mode dan PIN dibangun di Phase 8.
+- Layar masuk akun orang tua dan pilihan mengunduh video cloud ada di Phase 8, jadi sinkronisasi belum bisa dipakai dari layar.
 - Aplikasi belum mengenali gerakan anak; rangkaian gerak hanya memberi contoh dan aba-aba.
 - Suara hewan masih berupa tiruan bunyi yang diucapkan narator, bukan rekaman hewan asli.
 - Mengubah dan menghapus profil belum tersedia; keduanya masuk Parent Mode.
@@ -76,28 +79,31 @@ core/designsystem   tema dan komponen bersama
 core/database       database Room
 core/media          pemutar klip, efek suara, dan narator
 core/navigation     rute dan NavHost
+core/network        status internet
 domain              model dan interface repository, tanpa kode Android
 data                entity, DAO, materi belajar, dan implementasi repository
+data/remote         Firebase Auth, Firestore, dan Storage
+data/sync           penyamaan data TV dan cloud
 di                  AppContainer
 feature/*           satu folder per layar: UiState, ViewModel, Screen
 ```
 
-Paket yang belum punya isi sengaja tidak dibuat: `core/network` (Phase 7)
-dan `feature/parental` (Phase 8).
+Paket yang belum punya isi sengaja tidak dibuat: `feature/parental` (Phase 8).
 
 ## Keputusan arsitektur
 
 | Keputusan | Alasan | Konsekuensi |
 |---|---|---|
 | Satu modul Gradle | Kode masih kecil dan sesuai struktur yang diminta | Batas antar paket dijaga lewat disiplin, bukan compiler |
-| DI manual lewat `AppContainer` | Belum perlu plugin dan code generation | Tinjau pindah ke Hilt di Phase 7 saat Firebase masuk |
+| DI manual lewat `AppContainer` | Masih terbaca dalam satu berkas, juga setelah Firebase masuk | Pindah ke Hilt bila modulnya bertambah |
 | Kotlin bawaan AGP 9 | Plugin `kotlin.android` tidak lagi dipakai | Versi Kotlin mengikuti plugin Compose |
 | `LazyRow` dari Compose Foundation | Versi `tv-foundation` sudah deprecated | `tv-foundation` tidak dibutuhkan |
-| Room dipakai sejak Phase 2 | Profil anak harus tersimpan, dan Room memang database akhirnya | Tidak perlu memindahkan data di Phase 7. Setiap perubahan tabel butuh migrasi, skemanya ada di `app/schemas` |
+| Room dipakai sejak Phase 2 | Profil anak harus tersimpan, dan Room memang database akhirnya | Tidak perlu memindahkan data saat sinkronisasi hadir. Setiap perubahan tabel butuh migrasi, skemanya ada di `app/schemas` |
 | Id profil dibawa oleh rute Home | Tidak ada status "profil aktif" global yang bisa tidak sinkron | Layar yang butuh profil menerima id lewat rute |
-| Materi belajar ditulis sebagai data Kotlin | Bisa dipakai tanpa internet dan salah ketik ketahuan saat build | Menambah materi butuh build ulang sampai katalog Firestore hadir di Phase 7 |
+| Materi belajar ditulis sebagai data Kotlin | Bisa dipakai tanpa internet dan salah ketik ketahuan saat build | Menambah pelajaran butuh build ulang; hanya video yang bisa ditambah lewat cloud |
 | Narator memakai suara TV, rekaman opsional | Aplikasi langsung bersuara tanpa menunggu ratusan rekaman | Kualitas suara bergantung pada TV; bila tidak ada, layar menampilkan keterangan |
-| Firebase belum ditambahkan | Belum ada kode yang memakainya | Ditambahkan di Phase 7 |
+| Room menjadi sumber utama, cache Firestore dimatikan | Satu tempat penyimpanan offline, tidak ada dua versi data | Sinkronisasi ditulis sendiri di `data/sync`, dengan aturan konflik yang diuji |
+| Plugin Google Services hanya dipasang bila `app/google-services.json` ada | Proyek bisa dibangun siapa saja tanpa konfigurasi rahasia | Tanpa berkas itu, fitur cloud mati dengan sendirinya |
 | minSdk 26 | Adaptive icon dan perilaku Keystore yang lebih seragam | TV Android 7 ke bawah tidak didukung |
 
 AGP dikunci di 9.4.1, bukan 9.5, karena Kotlin 2.5.0 baru mendukung AGP sampai 9.4.1.

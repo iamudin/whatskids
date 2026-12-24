@@ -2,7 +2,9 @@ package com.whatskids.tv.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -16,4 +18,21 @@ interface ProfileDao {
 
     @Insert
     suspend fun insert(profile: ProfileEntity): Long
+
+    @Query("SELECT * FROM child_profiles WHERE id = :id")
+    suspend fun find(id: Long): ProfileEntity?
+
+    @Query("DELETE FROM child_profiles WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun remember(deleted: DeletedChildEntity)
+
+    /** Bila profil sudah tersalin ke akun, penghapusannya dicatat untuk diteruskan ke cloud. */
+    @Transaction
+    suspend fun delete(id: Long) {
+        val profile = find(id) ?: return
+        if (profile.accountUid.isNotEmpty()) remember(DeletedChildEntity(profile.remoteId, profile.accountUid))
+        deleteById(id)
+    }
 }

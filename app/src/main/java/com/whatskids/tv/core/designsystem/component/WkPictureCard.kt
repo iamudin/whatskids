@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,7 +33,7 @@ import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
 /**
  * Kartu gambar besar dengan label pendek. Ukuran kartu ditentukan pemanggil lewat [modifier].
  * [progress] 0..1 menampilkan garis kemajuan di bawah label, [stars] menampilkan jumlah bintang,
- * dan [isDone] menampilkan tanda centang.
+ * dan [isDone] menampilkan tanda centang. [photo] menggantikan [illustration] bila ada.
  */
 @Composable
 fun WkPictureCard(
@@ -45,6 +48,7 @@ fun WkPictureCard(
     progress: Float? = null,
     stars: Int = 0,
     isDone: Boolean = false,
+    photo: ImageBitmap? = null,
 ) {
     WkFocusSurface(
         onClick = onClick,
@@ -64,11 +68,22 @@ fun WkPictureCard(
                 alignment = Alignment.CenterVertically,
             ),
         ) {
-            Image(
-                painter = painterResource(illustration),
-                contentDescription = null,
-                modifier = Modifier.size(illustrationSize),
-            )
+            if (photo != null) {
+                Image(
+                    bitmap = photo,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(width = illustrationSize * (16f / 9f), height = illustrationSize)
+                        .clip(MaterialTheme.shapes.small),
+                )
+            } else {
+                Image(
+                    painter = painterResource(illustration),
+                    contentDescription = null,
+                    modifier = Modifier.size(illustrationSize),
+                )
+            }
             Text(
                 text = label,
                 style = labelStyle,

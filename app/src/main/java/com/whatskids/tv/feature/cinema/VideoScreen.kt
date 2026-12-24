@@ -1,6 +1,7 @@
 package com.whatskids.tv.feature.cinema
 
 import android.view.SurfaceView
+import androidx.annotation.StringRes
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -56,25 +57,29 @@ fun VideoScreen(viewModel: VideoViewModel, onClose: () -> Unit) {
         is VideoUiState.Finished -> WkScreen {
             FinishedContent(
                 activity = state.video,
+                title = state.title,
                 nickname = state.nickname,
                 onPlayAgain = viewModel::onWatchAgain,
                 onClose = onClose,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
-        is VideoUiState.Watching -> if (state.playback.hasError) {
-            WkScreen {
-                WkMessageWithAction(
-                    text = stringResource(R.string.player_error),
-                    action = stringResource(R.string.action_back),
-                    onAction = onClose,
-                    actionTag = ActivityTestTags.DONE,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-            }
-        } else {
-            WatchingContent(state, viewModel)
-        }
+        VideoUiState.Unreachable -> PlayerError(R.string.player_offline, onClose)
+        is VideoUiState.Watching ->
+            if (state.playback.hasError) PlayerError(R.string.player_error, onClose) else WatchingContent(state, viewModel)
+    }
+}
+
+@Composable
+private fun PlayerError(@StringRes message: Int, onClose: () -> Unit) {
+    WkScreen {
+        WkMessageWithAction(
+            text = stringResource(message),
+            action = stringResource(R.string.action_back),
+            onAction = onClose,
+            actionTag = ActivityTestTags.DONE,
+            modifier = Modifier.align(Alignment.Center),
+        )
     }
 }
 
@@ -95,7 +100,7 @@ private fun WatchingContent(state: VideoUiState.Watching, viewModel: VideoViewMo
                 .onPreviewKeyEvent { event -> handleKey(event, state.areControlsVisible, viewModel) },
         ) {
             // Fokus dipegang pembungkusnya: SurfaceView sendiri tidak terbaca oleh TalkBack.
-            val videoLabel = stringResource(state.video.visuals().titleRes)
+            val videoLabel = state.title ?: stringResource(state.video.visuals().titleRes)
             Box(
                 modifier = Modifier
                     .fillMaxSize()

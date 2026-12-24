@@ -150,6 +150,7 @@
     <string name="move_follow">Follow Bimo</string>
     <string name="move_together">With mum and dad</string>
     <string name="row_favorite_videos">My favourite videos</string>
+    <string name="row_picked_videos">Picked videos</string>
     <string name="row_learning_videos">Watch and learn</string>
     <string name="row_calm_videos">Good habits and quiet time</string>
     <string name="row_move">Move with Bimo</string>
@@ -161,6 +162,7 @@
     <string name="player_subtitles_off">Turn subtitles off</string>
     <string name="player_favorite_add">Add to favourites</string>
     <string name="player_favorite_remove">Remove from favourites</string>
+    <string name="player_offline">This video needs the internet. Please try again later!</string>
     <string name="player_error">Oops, this video could not be played.</string>
     <string name="move_paused">Taking a break</string>
     <string name="move_hint">OK to pause, right for the next move</string>

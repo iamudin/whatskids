@@ -1,10 +1,11 @@
 package com.whatskids.tv.domain.model
 
-/** [subtitles] berisi alamat berkas WebVTT per bahasa. */
+/** [subtitles] berisi alamat berkas WebVTT per bahasa. [title] hanya terisi untuk video dari cloud. */
 data class Video(
     val id: CatalogId,
     val uri: String,
     val subtitles: Map<LearningLanguage, String> = emptyMap(),
+    val title: String? = null,
 )
 
 data class VideoProgress(

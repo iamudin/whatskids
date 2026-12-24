@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Berkas video dan gambar katalog. Foto atau rekaman anak tidak pernah diunggah.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /contents/{contentId}/{fileName} {
+      allow get: if isPublished(contentId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.size < 500 * 1024 * 1024
+        && request.resource.contentType.matches('(video|image)/.*');
+      allow delete: if isAdmin();
+    }
+
+    function isPublished(contentId) {
+      return firestore.get(/databases/(default)/documents/contents/$(contentId)).data.isPublished == true;
+    }
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+  }
+}

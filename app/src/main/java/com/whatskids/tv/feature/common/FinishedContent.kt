@@ -34,6 +34,7 @@ internal fun FinishedContent(
     onPlayAgain: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
 ) {
     Row(
         modifier = modifier,
@@ -58,7 +59,7 @@ internal fun FinishedContent(
             Text(
                 text = stringResource(
                     R.string.lesson_finished_body,
-                    stringResource(activity.visuals().titleRes),
+                    title ?: stringResource(activity.visuals().titleRes),
                 ),
                 style = MaterialTheme.typography.bodyLarge,
             )

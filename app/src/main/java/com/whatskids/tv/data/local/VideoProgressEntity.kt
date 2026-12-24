@@ -1,8 +1,10 @@
 package com.whatskids.tv.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 
+/** [revision] dan [syncedRevision] bekerja sama seperti pada [LessonProgressEntity]. */
 @Entity(
     tableName = "video_progress",
     primaryKeys = ["profileId", "videoKey"],
@@ -23,4 +25,8 @@ data class VideoProgressEntity(
     val isFavorite: Boolean = false,
     val completions: Int = 0,
     val updatedAt: Long = 0,
-)
+    @ColumnInfo(defaultValue = "1") val revision: Long = 0,
+    @ColumnInfo(defaultValue = "0") val syncedRevision: Long = 0,
+) {
+    val isUnsent: Boolean get() = revision != syncedRevision
+}

@@ -20,6 +20,7 @@ interface VideoProgressDao {
 
     @Transaction
     suspend fun update(profileId: Long, videoKey: String, change: (VideoProgressEntity) -> VideoProgressEntity) {
-        upsert(change(find(profileId, videoKey) ?: VideoProgressEntity(profileId, videoKey)))
+        val old = find(profileId, videoKey) ?: VideoProgressEntity(profileId, videoKey)
+        upsert(change(old).copy(revision = old.revision + 1))
     }
 }

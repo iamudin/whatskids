@@ -135,6 +135,9 @@ fun CatalogId.visuals(): CardVisuals = when (this) {
         CardVisuals(R.string.habit_polite_words, R.drawable.ic_habit_polite_words, WhatsKidsColors.Pink)
     CatalogId.ROUTINE ->
         CardVisuals(R.string.habit_routine, R.drawable.ic_habit_routine, WhatsKidsColors.Sky)
+    // Video cloud membawa judul dan gambarnya sendiri; ini hanya pengganti sebelum gambarnya terunduh.
+    else ->
+        CardVisuals(R.string.section_cinema, R.drawable.ic_section_cinema, WhatsKidsColors.Sky)
 }
 
 fun Avatar.visuals(): CardVisuals = when (this) {

@@ -154,6 +154,7 @@
     <string name="move_follow">Ikuti Bimo</string>
     <string name="move_together">Bersama ayah dan ibu</string>
     <string name="row_favorite_videos">Video kesukaanku</string>
+    <string name="row_picked_videos">Video pilihan</string>
     <string name="row_learning_videos">Belajar sambil menonton</string>
     <string name="row_calm_videos">Kebiasaan baik dan santai</string>
     <string name="row_move">Bergerak bersama Bimo</string>
@@ -165,6 +166,7 @@
     <string name="player_subtitles_off">Matikan teks</string>
     <string name="player_favorite_add">Tambah ke kesukaan</string>
     <string name="player_favorite_remove">Hapus dari kesukaan</string>
+    <string name="player_offline">Video ini butuh internet. Coba lagi nanti, ya!</string>
     <string name="player_error">Ups, video ini belum bisa diputar.</string>
     <string name="move_paused">Istirahat dulu</string>
     <string name="move_hint">OK untuk jeda, kanan untuk gerakan berikutnya</string>

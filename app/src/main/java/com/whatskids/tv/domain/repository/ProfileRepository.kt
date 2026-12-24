@@ -10,4 +10,7 @@ interface ProfileRepository {
 
     /** Mengembalikan id profil baru. */
     suspend fun addProfile(profile: NewChildProfile): Long
+
+    /** Ikut menghapus kemajuan, riwayat, dan karya anak itu. */
+    suspend fun deleteProfile(id: Long)
 }
