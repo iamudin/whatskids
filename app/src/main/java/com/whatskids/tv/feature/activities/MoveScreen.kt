@@ -40,6 +40,7 @@ import com.whatskids.tv.domain.model.BimoPose
 import com.whatskids.tv.feature.common.ActivityFrame
 import com.whatskids.tv.feature.common.ActivityNotFound
 import com.whatskids.tv.feature.common.FinishedContent
+import com.whatskids.tv.feature.common.KeepScreenOn
 import com.whatskids.tv.feature.common.onLeftRight
 import com.whatskids.tv.feature.common.visuals
 import kotlinx.coroutines.delay
@@ -70,6 +71,7 @@ fun MoveScreen(viewModel: MoveViewModel, onClose: () -> Unit) {
 
 @Composable
 private fun MovingContent(state: MoveUiState.Moving, isVoiceMissing: Boolean, viewModel: MoveViewModel) {
+    KeepScreenOn(isActive = !state.isPaused)
     val visuals = state.routine.visuals()
     ActivityFrame(
         title = stringResource(visuals.titleRes),

@@ -15,7 +15,8 @@ class AndroidLogger(private val isDebug: Boolean) : Logger {
     }
 
     override fun error(message: String, cause: Throwable?) {
-        Log.e(TAG, message, cause)
+        // Pesan exception dari pustaka lain bisa memuat data, jadi rilis hanya mencatat jenisnya.
+        if (isDebug) Log.e(TAG, message, cause) else Log.e(TAG, "$message: ${cause?.javaClass?.simpleName}")
     }
 
     private companion object {

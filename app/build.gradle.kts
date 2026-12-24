@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +10,12 @@ plugins {
 // Tanpa google-services.json aplikasi tetap bisa dibangun: semua data hanya tersimpan di TV.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+}
+
+// Kunci rilis hanya ada di komputer pemiliknya. Contoh isinya ada di docs/RILIS.md.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use(::load)
 }
 
 android {
@@ -24,13 +32,28 @@ android {
         applicationId = "com.whatskids.tv"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8.0"
+        versionCode = 9
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (keystoreProperties.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            // -PujiRilis hanya untuk mencoba build rilis di emulator. Hasilnya tidak bisa diterbitkan.
+            signingConfig = signingConfigs.findByName(
+                if (project.hasProperty("ujiRilis")) "debug" else "release",
+            )
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

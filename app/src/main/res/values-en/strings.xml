@@ -279,4 +279,9 @@
         <item quantity="one">Finished %1$d×</item>
         <item quantity="other">Finished %1$d×</item>
     </plurals>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_device">• Nickname, age group, progress, play time, and drawings are stored on this TV.</string>
+    <string name="privacy_account">• Only if you sign in, your email and your child\'s profile and progress are also stored in Google\'s Firebase service.</string>
+    <string name="privacy_none">• There are no ads, tracking, location, microphone, camera, or chat.</string>
+    <string name="privacy_delete">• Delete any time: Child profile > Delete profile, or Account > Delete account.</string>
 </resources>

@@ -51,6 +51,7 @@ sealed interface ParentOverlay {
     data class EditChild(val child: ChildProfile) : ParentOverlay
     data class ConfirmDeleteChild(val child: ChildProfile) : ParentOverlay
     data object ConfirmSignOut : ParentOverlay
+    data object Privacy : ParentOverlay
     data class Account(
         val form: AccountForm,
         val isBusy: Boolean = false,
