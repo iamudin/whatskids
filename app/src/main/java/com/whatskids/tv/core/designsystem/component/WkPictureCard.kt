@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -21,7 +22,10 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
 
-/** Kartu gambar besar dengan label pendek. Ukuran kartu ditentukan pemanggil lewat [modifier]. */
+/**
+ * Kartu gambar besar dengan label pendek. Ukuran kartu ditentukan pemanggil lewat [modifier].
+ * [progress] 0..1 menampilkan garis kemajuan di bawah label.
+ */
 @Composable
 fun WkPictureCard(
     label: String,
@@ -32,6 +36,7 @@ fun WkPictureCard(
     illustrationSize: Dp = 84.dp,
     labelStyle: TextStyle = MaterialTheme.typography.titleMedium,
     onFocused: () -> Unit = {},
+    progress: Float? = null,
 ) {
     WkFocusSurface(
         onClick = onClick,
@@ -63,6 +68,7 @@ fun WkPictureCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            progress?.let { WkProgressBar(progress = it, modifier = Modifier.fillMaxWidth(0.7f)) }
         }
     }
 }

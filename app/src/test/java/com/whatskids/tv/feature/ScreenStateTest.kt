@@ -1,11 +1,11 @@
 package com.whatskids.tv.feature
 
 import com.whatskids.tv.data.repository.LocalCatalogRepository
+import com.whatskids.tv.data.repository.LocalLessonRepository
 import com.whatskids.tv.domain.model.CatalogId
-import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.model.ProfileRules
 import com.whatskids.tv.domain.repository.CatalogRepository
-import com.whatskids.tv.domain.usecase.ObserveHomeRowsUseCase
+import com.whatskids.tv.domain.usecase.ObserveCatalogRowsUseCase
 import com.whatskids.tv.feature.comingsoon.ComingSoonUiState
 import com.whatskids.tv.feature.comingsoon.ComingSoonViewModel
 import com.whatskids.tv.feature.home.HomeUiState
@@ -16,6 +16,7 @@ import com.whatskids.tv.feature.splash.SplashUiState
 import com.whatskids.tv.feature.splash.SplashViewModel
 import com.whatskids.tv.testing.FakeCatalogRepository
 import com.whatskids.tv.testing.FakeProfileRepository
+import com.whatskids.tv.testing.FakeProgressRepository
 import com.whatskids.tv.testing.MainDispatcherRule
 import com.whatskids.tv.testing.RecordingLogger
 import com.whatskids.tv.testing.childProfile
@@ -36,6 +37,8 @@ class ScreenStateTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val logger = RecordingLogger()
+    private val catalogRows =
+        ObserveCatalogRowsUseCase(LocalCatalogRepository(), LocalLessonRepository(), FakeProgressRepository())
 
     @Test
     fun splashKnowsWhetherAProfileExists() = runTest {
@@ -80,9 +83,10 @@ class ScreenStateTest {
 
     @Test
     fun comingSoonDescribesTheItemOrSaysNotFound() = runTest {
-        val games = CatalogItem(CatalogId.GAMES, plannedPhase = 4)
-
-        assertEquals(ComingSoonUiState.InDevelopment(games), comingSoon("games", LocalCatalogRepository()))
+        assertEquals(
+            ComingSoonUiState.InDevelopment(CatalogId.GAMES, phase = 4),
+            comingSoon("games", LocalCatalogRepository()),
+        )
         assertEquals(ComingSoonUiState.NotFound, comingSoon("tidak-ada", LocalCatalogRepository()))
         assertEquals(
             ComingSoonUiState.NotFound,
@@ -97,8 +101,7 @@ class ScreenStateTest {
         ProfilesViewModel(profiles, logger).uiState.settled(ProfilesUiState.Loading)
 
     private suspend fun home(profileId: Long, profiles: FakeProfileRepository) =
-        HomeViewModel(profileId, profiles, ObserveHomeRowsUseCase(LocalCatalogRepository()), logger)
-            .uiState.settled(HomeUiState.Loading)
+        HomeViewModel(profileId, profiles, catalogRows, logger).uiState.settled(HomeUiState.Loading)
 
     private suspend fun comingSoon(key: String, catalog: CatalogRepository) =
         ComingSoonViewModel(key, catalog, logger).uiState.settled(ComingSoonUiState.Loading)

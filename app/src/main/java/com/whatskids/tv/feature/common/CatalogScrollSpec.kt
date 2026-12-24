@@ -1,4 +1,4 @@
-package com.whatskids.tv.feature.home
+package com.whatskids.tv.feature.common
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -14,7 +14,7 @@ private val RowTitleSpace = 60.dp
  * dibuka. Di sini daftar hanya bergeser bila elemen fokus keluar dari area aman.
  */
 @OptIn(ExperimentalFoundationApi::class)
-internal class HomeScrollSpec(density: Density) : BringIntoViewSpec {
+internal class CatalogScrollSpec(density: Density) : BringIntoViewSpec {
 
     private val topMargin = with(density) { RowTitleSpace.toPx() }
     private val bottomMargin = with(density) { WhatsKidsDimens.SafeVertical.toPx() }

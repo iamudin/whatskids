@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.map
 class LocalCatalogRepository : CatalogRepository {
 
     private val sections = listOf(
-        CatalogItem(CatalogId.LEARNING, plannedPhase = 3),
+        CatalogItem(CatalogId.LEARNING, plannedPhase = null),
         CatalogItem(CatalogId.GAMES, plannedPhase = 4),
         CatalogItem(CatalogId.CINEMA, plannedPhase = 6),
         CatalogItem(CatalogId.STORIES, plannedPhase = 5),
@@ -27,6 +27,8 @@ class LocalCatalogRepository : CatalogRepository {
         topic(CatalogId.SOUNDS, AgeGroup.TWO_TO_THREE),
         topic(CatalogId.ANIMALS, AgeGroup.TWO_TO_THREE),
         topic(CatalogId.OBJECTS, AgeGroup.TWO_TO_THREE),
+        CatalogItem(CatalogId.BODY, plannedPhase = null),
+        CatalogItem(CatalogId.VEHICLES, plannedPhase = null),
         topic(CatalogId.LETTERS, AgeGroup.FOUR_TO_FIVE),
         topic(CatalogId.NUMBERS, AgeGroup.FOUR_TO_FIVE),
         topic(CatalogId.COUNTING, AgeGroup.FOUR_TO_FIVE),
@@ -46,6 +48,6 @@ class LocalCatalogRepository : CatalogRepository {
     override fun observeItem(id: CatalogId): Flow<CatalogItem?> =
         observeItems().map { list -> list.find { it.id == id } }
 
-    private fun topic(id: CatalogId, ageGroup: AgeGroup, plannedPhase: Int = 3) =
+    private fun topic(id: CatalogId, ageGroup: AgeGroup, plannedPhase: Int? = null) =
         CatalogItem(id, plannedPhase, setOf(ageGroup))
 }
