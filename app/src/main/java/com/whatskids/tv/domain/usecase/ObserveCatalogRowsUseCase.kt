@@ -7,11 +7,13 @@ import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.CatalogRow
 import com.whatskids.tv.domain.model.ChildProfile
+import com.whatskids.tv.domain.model.ChildSettings
 import com.whatskids.tv.domain.model.HabitCheck
 import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.domain.model.RowKind
 import com.whatskids.tv.domain.model.VideoProgress
 import com.whatskids.tv.domain.repository.CatalogRepository
+import com.whatskids.tv.domain.repository.ChildSettingsRepository
 import com.whatskids.tv.domain.repository.HabitRepository
 import com.whatskids.tv.domain.repository.LessonRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
@@ -40,6 +42,7 @@ class CatalogSources(
     val progress: ProgressRepository,
     val videos: VideoHistoryRepository,
     val habits: HabitRepository,
+    val settings: ChildSettingsRepository,
 )
 
 /**
@@ -59,6 +62,12 @@ class ObserveCatalogRowsUseCase(private val sources: CatalogSources) {
             val watched = videos.filter { it.wasWatched }.map { it.video to it.updatedAt }
             return (played + watched).sortedByDescending { it.second }.map { it.first }
         }
+    }
+
+    /** Semua yang pernah dibuka anak, dari yang terbaru. Bagian yang kini disembunyikan tetap termasuk. */
+    fun history(profile: ChildProfile): Flow<List<CatalogCard>> = observe(profile) { items, history ->
+        val byId = items.associateBy { it.id }
+        history.recent().mapNotNull { id -> byId[id]?.let { card(it, history) } }
     }
 
     fun home(profile: ChildProfile): Flow<List<CatalogRow>> = rows(profile) { cards, history ->
@@ -113,15 +122,27 @@ class ObserveCatalogRowsUseCase(private val sources: CatalogSources) {
     private fun rows(
         profile: ChildProfile,
         build: (cards: List<CatalogCard>, history: History) -> List<CatalogRow>,
-    ): Flow<List<CatalogRow>> = combine(
+    ): Flow<List<CatalogRow>> {
+        val cards = observe(profile) { items, history -> items.map { card(it, history) } to history }
+        return combine(cards, sources.settings.observeSettings(profile.id)) { (cards, history), settings ->
+            build(cards.filterNot { it.isHidden(settings) }, history).filter { it.cards.isNotEmpty() }
+        }
+    }
+
+    private fun <T> observe(
+        profile: ChildProfile,
+        build: suspend (items: List<CatalogItem>, history: History) -> T,
+    ): Flow<T> = combine(
         sources.catalog.observeItems(),
         sources.progress.observeProgress(profile.id),
         sources.videos.observeHistory(profile.id),
         sources.habits.observeChecks(profile.id),
     ) { items, lessons, videos, habits ->
-        val history = History(lessons, videos, habits)
-        build(items.filter { it.suits(profile) }.map { card(it, history) }, history).filter { it.cards.isNotEmpty() }
+        build(items.filter { it.suits(profile) }, History(lessons, videos, habits))
     }
+
+    private fun CatalogCard.isHidden(settings: ChildSettings): Boolean =
+        (item.id.kind.section ?: item.id) in settings.hiddenSections
 
     /** Isi bawaan selalu ada. Isi dari cloud hanya tampil bila usia dan bahasanya cocok. */
     private fun CatalogItem.suits(profile: ChildProfile): Boolean =
@@ -131,7 +152,7 @@ class ObserveCatalogRowsUseCase(private val sources: CatalogSources) {
     private suspend fun card(item: CatalogItem, history: History): CatalogCard = when (item.id.kind) {
         CatalogKind.VIDEO -> {
             val watched = history.videos.find { it.video == item.id && it.wasWatched }
-            CatalogCard(item, watched?.fraction, watched?.completions ?: 0)
+            CatalogCard(item, watched?.fraction, watched?.completions ?: 0, lastPlayedAt = watched?.updatedAt)
         }
         CatalogKind.HABIT -> {
             val days = history.habits.filter { it.habit == item.id }.map { it.epochDay }
@@ -139,7 +160,12 @@ class ObserveCatalogRowsUseCase(private val sources: CatalogSources) {
         }
         else -> {
             val played = history.lessons.find { it.topic == item.id }
-            CatalogCard(item, played?.let { progress -> lengthOf(item.id)?.let(progress::fraction) }, played?.completions ?: 0)
+            CatalogCard(
+                item = item,
+                progress = played?.let { progress -> lengthOf(item.id)?.let(progress::fraction) },
+                stars = played?.completions ?: 0,
+                lastPlayedAt = played?.updatedAt,
+            )
         }
     }
 

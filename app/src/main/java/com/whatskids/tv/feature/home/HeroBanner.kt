@@ -24,9 +24,16 @@ import com.whatskids.tv.core.designsystem.component.FocusMemory
 import com.whatskids.tv.core.designsystem.component.WkButton
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsColors
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
+import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.feature.common.visuals
 
 @Composable
-internal fun HeroBanner(focus: FocusMemory, onStart: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HeroBanner(
+    section: CatalogId,
+    focus: FocusMemory,
+    onStart: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val background = Brush.horizontalGradient(listOf(WhatsKidsColors.HeroStart, WhatsKidsColors.HeroEnd))
     Row(
         modifier = modifier
@@ -52,7 +59,11 @@ internal fun HeroBanner(focus: FocusMemory, onStart: () -> Unit, modifier: Modif
                 style = MaterialTheme.typography.bodyLarge,
             )
             WkButton(
-                text = stringResource(R.string.home_hero_start),
+                text = if (section == CatalogId.LEARNING) {
+                    stringResource(R.string.home_hero_start)
+                } else {
+                    stringResource(section.visuals().titleRes)
+                },
                 onClick = onStart,
                 onFocused = { focus.onFocused(HomeTestTags.START) },
                 modifier = Modifier

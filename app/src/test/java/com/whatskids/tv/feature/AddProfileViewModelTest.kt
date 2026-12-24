@@ -4,7 +4,6 @@ import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.Avatar
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.ProfileRules
-import com.whatskids.tv.domain.usecase.CreateProfileUseCase
 import com.whatskids.tv.feature.profile.AddProfileMessage
 import com.whatskids.tv.feature.profile.AddProfileStep
 import com.whatskids.tv.feature.profile.AddProfileViewModel
@@ -23,7 +22,7 @@ class AddProfileViewModelTest {
 
     private val profiles = FakeProfileRepository()
     private val logger = RecordingLogger()
-    private val viewModel = AddProfileViewModel(CreateProfileUseCase(profiles), logger)
+    private val viewModel = AddProfileViewModel(profiles, logger)
     private val state get() = viewModel.uiState.value
 
     @Test

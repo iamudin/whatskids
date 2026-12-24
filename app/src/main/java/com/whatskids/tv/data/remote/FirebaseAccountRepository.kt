@@ -9,6 +9,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.FirebaseUser
 import com.whatskids.tv.core.common.Logger
 import com.whatskids.tv.domain.model.AccountProblem
 import com.whatskids.tv.domain.model.AccountResult
@@ -51,14 +52,23 @@ class FirebaseAccountRepository(
         auth.sendPasswordResetEmail(email).await()
     }
 
+    override suspend fun confirmPassword(password: String) = attempt("memeriksa kata sandi") {
+        reauthenticate(password)
+    }
+
     override fun signOut() = auth.signOut()
 
     override suspend fun deleteAccount(password: String) = attempt("menghapus akun") {
+        val user = reauthenticate(password)
+        // Data dihapus lebih dulu: setelah akun hilang, Security Rules menolak semua akses.
+        eraseData(user.uid) { user.delete().await() }
+    }
+
+    private suspend fun reauthenticate(password: String): FirebaseUser {
         val user = checkNotNull(auth.currentUser) { "Belum masuk" }
         val email = checkNotNull(user.email) { "Akun tanpa email" }
         user.reauthenticate(EmailAuthProvider.getCredential(email, password)).await()
-        // Data dihapus lebih dulu: setelah akun hilang, Security Rules menolak semua akses.
-        eraseData(user.uid) { user.delete().await() }
+        return user
     }
 
     private fun currentAccount(): ParentAccount? =

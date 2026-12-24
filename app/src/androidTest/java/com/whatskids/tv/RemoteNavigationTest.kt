@@ -11,14 +11,15 @@ import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.NewChildProfile
 import com.whatskids.tv.domain.model.RowKind
-import com.whatskids.tv.feature.comingsoon.ComingSoonTestTags
 import com.whatskids.tv.feature.common.catalogCardTag
 import com.whatskids.tv.feature.home.HomeTestTags
+import com.whatskids.tv.feature.parental.PinTestTags
 import com.whatskids.tv.feature.profile.AddProfileTestTags
 import com.whatskids.tv.feature.profile.ProfilesTestTags
 import com.whatskids.tv.feature.stories.StoryTestTags
 import com.whatskids.tv.feature.welcome.WelcomeTestTags
 import com.whatskids.tv.testing.TvRemote
+import com.whatskids.tv.testing.resetApp
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -34,7 +35,7 @@ class RemoteNavigationTest {
     private var activity: ActivityScenario<MainActivity>? = null
 
     @Before
-    fun startWithoutProfiles() = container.database.clearAllTables()
+    fun startWithoutProfiles() = resetApp(container)
 
     @After
     fun closeApp() {
@@ -145,11 +146,11 @@ class RemoteNavigationTest {
     }
 
     @Test
-    fun parentButtonOpensOnlyThePlaceholder() {
+    fun parentButtonAsksForAnAdult() {
         openHome(AgeGroup.TWO_TO_THREE)
         remote.up().assertFocused(HomeTestTags.PROFILE)
         remote.right().assertFocused(HomeTestTags.PARENT)
-        remote.ok().assertFocused(ComingSoonTestTags.BACK).assertText("Hadir di Phase 8")
+        remote.ok().assertFocused(PinTestTags.digit(5)).assertText("Khusus orang tua")
         remote.back().assertFocused(HomeTestTags.PARENT)
     }
 

@@ -48,5 +48,9 @@ data class VideoRoute(val profileId: Long, val videoKey: String)
 @Serializable
 data class MoveRoute(val profileId: Long, val routineKey: String)
 
+/** Selalu meminta PIN. [childId] adalah anak yang ditampilkan lebih dulu, 0 untuk anak pertama. */
 @Serializable
-data object ParentRoute
+data class ParentRoute(val childId: Long = 0)
+
+@Serializable
+data class TimeUpRoute(val childId: Long)

@@ -5,6 +5,7 @@ import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.CatalogRow
+import com.whatskids.tv.domain.model.ChildSettings
 import com.whatskids.tv.domain.model.HabitCheck
 import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.domain.model.RowKind
@@ -132,6 +133,24 @@ class ObserveCatalogRowsUseCaseTest {
         assertTrue(cards.getValue(CatalogId.WASH_HANDS).isDoneToday)
         assertEquals(2, cards.getValue(CatalogId.WASH_HANDS).stars)
         assertFalse(cards.getValue(CatalogId.MAKE_BED).isDoneToday)
+    }
+
+    @Test
+    fun hiddenSectionsDisappearEverywhere() = runTest {
+        val rows = ObserveCatalogRowsUseCase(
+            catalogSources(
+                progress = listOf(LessonProgress(CatalogId.COLORS, 1, 2, 0), LessonProgress(CatalogId.PUZZLE, 0, 1, 1)),
+                settings = ChildSettings(hiddenSections = setOf(CatalogId.LEARNING, CatalogId.ACTIVITIES)),
+            ),
+        )
+        val home = rows.home(young).first()
+
+        assertFalse(CatalogId.LEARNING in home.ids(RowKind.SECTION))
+        assertEquals(listOf(CatalogId.PUZZLE), home.ids(RowKind.CONTINUE))
+        assertEquals(listOf(CatalogId.GUESS_SOUND), home.ids(RowKind.TOPIC))
+        assertTrue(home.none { it.kind == RowKind.HABIT })
+        // Laporan untuk orang tua tetap lengkap.
+        assertEquals(2, rows.history(young).first().size)
     }
 
     private fun useCase(vararg progress: LessonProgress) =

@@ -16,6 +16,7 @@ class UnavailableAccountRepository : AccountRepository {
     override suspend fun register(email: String, password: String): AccountResult = unavailable
     override suspend fun signIn(email: String, password: String): AccountResult = unavailable
     override suspend fun sendPasswordReset(email: String): AccountResult = unavailable
+    override suspend fun confirmPassword(password: String): AccountResult = unavailable
     override fun signOut() = Unit
     override suspend fun deleteAccount(password: String): AccountResult = unavailable
 

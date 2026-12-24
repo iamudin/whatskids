@@ -26,25 +26,36 @@ import com.whatskids.tv.data.repository.LocalLessonRepository
 import com.whatskids.tv.data.repository.LocalMoveRepository
 import com.whatskids.tv.data.repository.LocalStoryRepository
 import com.whatskids.tv.data.repository.LocalVideoRepository
+import com.whatskids.tv.data.repository.PreferencesAppSettings
 import com.whatskids.tv.data.repository.RoomArtworkRepository
+import com.whatskids.tv.data.repository.RoomChildSettingsRepository
 import com.whatskids.tv.data.repository.RoomHabitRepository
 import com.whatskids.tv.data.repository.RoomProfileRepository
 import com.whatskids.tv.data.repository.RoomProgressRepository
+import com.whatskids.tv.data.repository.RoomUsageRepository
 import com.whatskids.tv.data.repository.RoomVideoHistoryRepository
 import com.whatskids.tv.data.repository.UnavailableAccountRepository
+import com.whatskids.tv.data.security.PinHasher
+import com.whatskids.tv.data.security.PreferencesLockStore
+import com.whatskids.tv.data.security.SecureParentLock
+import com.whatskids.tv.data.security.sealWithKeystore
 import com.whatskids.tv.data.sync.CatalogSync
 import com.whatskids.tv.data.sync.FamilySync
 import com.whatskids.tv.data.sync.SyncCoordinator
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.repository.AccountRepository
+import com.whatskids.tv.domain.repository.AppSettings
 import com.whatskids.tv.domain.repository.ArtworkRepository
 import com.whatskids.tv.domain.repository.CatalogRepository
+import com.whatskids.tv.domain.repository.ChildSettingsRepository
 import com.whatskids.tv.domain.repository.HabitRepository
 import com.whatskids.tv.domain.repository.LessonRepository
 import com.whatskids.tv.domain.repository.MoveRepository
+import com.whatskids.tv.domain.repository.ParentLock
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
 import com.whatskids.tv.domain.repository.StoryRepository
+import com.whatskids.tv.domain.repository.UsageRepository
 import com.whatskids.tv.domain.repository.VideoHistoryRepository
 import com.whatskids.tv.domain.repository.VideoRepository
 import com.whatskids.tv.domain.usecase.GameBuilder
@@ -67,6 +78,10 @@ interface AppContainer {
     val profileRepository: ProfileRepository
     val progressRepository: ProgressRepository
     val accountRepository: AccountRepository
+    val childSettingsRepository: ChildSettingsRepository
+    val usageRepository: UsageRepository
+    val parentLock: ParentLock
+    val appSettings: AppSettings
     val narrator: Narrator
     val soundEffects: SoundEffects
 
@@ -118,6 +133,18 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         RoomProgressRepository(database.lessonProgressDao())
     }
 
+    override val childSettingsRepository: ChildSettingsRepository by lazy {
+        RoomChildSettingsRepository(database.parentalControlsDao())
+    }
+
+    override val usageRepository: UsageRepository by lazy { RoomUsageRepository(database.parentalControlsDao()) }
+
+    override val parentLock: ParentLock by lazy {
+        SecureParentLock(PreferencesLockStore(context), PinHasher(::sealWithKeystore))
+    }
+
+    override val appSettings: AppSettings by lazy { PreferencesAppSettings(context) }
+
     private val firebase: FirebaseServices? by lazy { FirebaseServices.createOrNull(context) }
 
     private val familySync: FamilySync? by lazy {
@@ -146,8 +173,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
                     files = StorageCloudFiles(it.storage),
                     folder = File(context.filesDir, "cloud"),
                     logger = logger,
-                    // Pilihan orang tua untuk mengunduh video hadir di Phase 8.
-                    mayDownloadVideos = { false },
+                    mayDownloadVideos = { appSettings.mayDownloadVideos.value },
                 ),
                 logger = logger,
             ).also { coordinator -> coordinator.start(appScope) }

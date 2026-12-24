@@ -22,6 +22,19 @@ interface ProfileDao {
     @Query("SELECT * FROM child_profiles WHERE id = :id")
     suspend fun find(id: Long): ProfileEntity?
 
+    @Query(
+        "UPDATE child_profiles SET nickname = :nickname, avatarKey = :avatarKey, ageGroupKey = :ageGroupKey, " +
+            "languageKey = :languageKey, updatedAt = :updatedAt WHERE id = :id",
+    )
+    suspend fun update(
+        id: Long,
+        nickname: String,
+        avatarKey: String,
+        ageGroupKey: String,
+        languageKey: String,
+        updatedAt: Long,
+    )
+
     @Query("DELETE FROM child_profiles WHERE id = :id")
     suspend fun deleteById(id: Long)
 

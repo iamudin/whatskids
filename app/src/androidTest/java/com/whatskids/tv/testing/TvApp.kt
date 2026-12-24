@@ -1,5 +1,6 @@
 package com.whatskids.tv.testing
 
+import android.content.Context
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.whatskids.tv.MainActivity
@@ -17,6 +18,15 @@ import com.whatskids.tv.feature.profile.ProfilesTestTags
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
 
+/** Seperti aplikasi yang baru dipasang: tanpa profil, tanpa PIN, berbahasa Indonesia. */
+fun resetApp(container: DefaultAppContainer) {
+    container.database.clearAllTables()
+    ApplicationProvider.getApplicationContext<WhatsKidsApplication>()
+        .getSharedPreferences("parent_lock", Context.MODE_PRIVATE).edit().clear().commit()
+    container.appSettings.setInterfaceLanguage(LearningLanguage.INDONESIAN)
+    container.appSettings.setMayDownloadVideos(false)
+}
+
 /** Menyiapkan aplikasi kosong untuk setiap test, dan menutupnya kembali. */
 class TvApp : ExternalResource() {
 
@@ -28,7 +38,7 @@ class TvApp : ExternalResource() {
 
     private var activity: ActivityScenario<MainActivity>? = null
 
-    override fun before() = container.database.clearAllTables()
+    override fun before() = resetApp(container)
 
     override fun after() {
         activity?.close()

@@ -18,6 +18,9 @@ interface AccountRepository {
 
     suspend fun sendPasswordReset(email: String): AccountResult
 
+    /** Memastikan yang memegang remote adalah pemilik akun, misalnya sebelum mengganti PIN yang lupa. */
+    suspend fun confirmPassword(password: String): AccountResult
+
     /** Profil anak tetap ada di TV setelah keluar. */
     fun signOut()
 
