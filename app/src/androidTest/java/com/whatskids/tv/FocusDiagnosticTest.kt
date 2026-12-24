@@ -33,12 +33,23 @@ class FocusDiagnosticTest {
         }
     }
 
+    private fun ui() = runCatching { device.findObject(By.focused(true))?.resourceName }
+        .getOrElse { it.javaClass.simpleName }
+
+    private fun composeView(v: android.view.View): android.view.View? {
+        if (v.javaClass.simpleName == "AndroidComposeView") return v
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) composeView(v.getChildAt(i))?.let { return it }
+        return null
+    }
+
     private fun log(sc: ActivityScenario<MainActivity>, label: String) {
-        var info = ""
+        var asli = ""
         sc.onActivity {
-            val v = it.window.decorView
-            info = "touch=${v.isInTouchMode} winFocus=${v.hasWindowFocus()} view=${it.currentFocus?.javaClass?.simpleName}"
+            asli = composeView(it.window.decorView)?.accessibilityNodeProvider
+                ?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)?.viewIdResourceName ?: "null"
         }
-        Log.i("WKDIAG", "$label: ${device.findObject(By.focused(true))?.resourceName} $info")
+        val cached = ui()
+        ins.uiAutomation.clearCache()
+        Log.i("WKDIAG", "$label: asli=$asli uiautomator=$cached setelahClearCache=${ui()}")
     }
 }
