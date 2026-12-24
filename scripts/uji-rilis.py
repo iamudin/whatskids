@@ -99,7 +99,8 @@ def package(apk):
     allowed = {
         "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
         f"{PKG}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-        "com.google.android.providers.gsf.permission.READ_GSERVICES",
+        "com.google.android.providers.gsf.permission.READ_GSERVICES",  # dibawa Firebase
+        "android.permission.WAKE_LOCK",  # dibawa Media3 sejak 1.9 supaya video tidak tersendat
     }
     note("hanya izin yang dibutuhkan", set(permissions) <= allowed, str(sorted(set(permissions) - allowed) or ""))
     aligned = subprocess.run([tool("zipalign"), "-c", "-P", "16", "4", apk], capture_output=True, text=True)
