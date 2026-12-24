@@ -1,11 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="bimo_description">Bimo the little bear</string>
 
-    <string name="home_greeting">Hello, Little Explorer!</string>
-    <string name="home_subtitle">What shall we play today?</string>
-    <string name="home_empty">Nothing here yet. Please try again later!</string>
-    <string name="home_error">Oops, something is not ready. Please reopen the app!</string>
+    <string name="welcome_title">Hi, I am Bimo!</string>
+    <string name="welcome_body">Let us learn, play, and grow together. First, let us get to know you!</string>
+    <string name="welcome_start">Let us start</string>
+
+    <string name="profiles_title">Who wants to play?</string>
+    <string name="profiles_add">Add</string>
+    <string name="profiles_error">Oops, the profiles could not be opened. Please reopen the app!</string>
+
+    <string name="add_profile_name_title">What is your nickname?</string>
+    <string name="add_profile_avatar_title">Pick your favourite picture</string>
+    <string name="add_profile_age_title">How old are you?</string>
+    <string name="add_profile_language_title">Which language shall we learn in?</string>
+    <string name="add_profile_name_placeholder">Name</string>
+    <string name="add_profile_name_required">Please write a name first!</string>
+    <string name="add_profile_save_failed">Oops, not saved yet. Please choose again!</string>
+    <string name="add_profile_next">Next</string>
+    <string name="add_profile_step">Step %1$d of %2$d</string>
+
+    <string name="key_space">Space</string>
+    <string name="key_delete">Delete</string>
+
+    <string name="avatar_cat">Cat</string>
+    <string name="avatar_rabbit">Rabbit</string>
+    <string name="avatar_panda">Panda</string>
+    <string name="avatar_fox">Fox</string>
+    <string name="avatar_frog">Frog</string>
+    <string name="avatar_chick">Chick</string>
+
+    <string name="age_two_to_three">2–3 years</string>
+    <string name="age_four_to_five">4–5 years</string>
+
+    <string name="language_indonesian">Indonesian</string>
+    <string name="language_english">English</string>
+
+    <string name="home_hello">Hello, %1$s!</string>
+    <string name="home_switch_profile">Switch profile</string>
+    <string name="home_parent_mode">Parent area</string>
+    <string name="home_hero_title">Hello, Little Explorer!</string>
+    <string name="home_hero_body">Let us learn something new today!</string>
+    <string name="home_hero_start">Start Learning</string>
+    <string name="home_row_sections">What shall we play?</string>
+    <string name="home_row_topics">Picked for %1$s</string>
+    <string name="home_row_habits">Good habits</string>
+    <string name="home_error">Oops, this profile could not be opened.</string>
+    <string name="home_choose_profile">Choose a profile</string>
 
     <string name="section_learning">Learn</string>
     <string name="section_games">Play</string>
@@ -14,8 +56,31 @@
     <string name="section_creative">Create</string>
     <string name="section_activities">Move</string>
 
-    <string name="section_in_progress">Bimo is getting this part ready.</string>
-    <string name="section_planned_phase">Coming in Phase %1$d</string>
-    <string name="section_not_found">This page could not be found.</string>
-    <string name="action_back_home">Go back</string>
+    <string name="topic_colors">Colours</string>
+    <string name="topic_shapes">Shapes</string>
+    <string name="topic_sounds">Sounds</string>
+    <string name="topic_animals">Animals</string>
+    <string name="topic_objects">Everyday things</string>
+    <string name="topic_letters">Letters</string>
+    <string name="topic_numbers">Numbers</string>
+    <string name="topic_counting">Counting</string>
+    <string name="topic_matching">Matching</string>
+    <string name="topic_puzzle">Puzzle</string>
+    <string name="topic_basic_language">First words</string>
+
+    <string name="habit_tidy_toys">Tidy up toys</string>
+    <string name="habit_brush_teeth">Brush teeth</string>
+    <string name="habit_wash_hands">Wash hands</string>
+    <string name="habit_make_bed">Make the bed</string>
+    <string name="habit_share">Share with friends</string>
+    <string name="habit_thank_you">Say thank you</string>
+    <string name="habit_polite_words">Say please and sorry</string>
+    <string name="habit_routine">Morning and night routine</string>
+
+    <string name="coming_soon_body">Bimo is getting this part ready.</string>
+    <string name="coming_soon_parent_body">Settings for parents are being prepared.</string>
+    <string name="coming_soon_phase">Coming in Phase %1$d</string>
+    <string name="coming_soon_not_found">This page could not be found.</string>
+
+    <string name="action_back">Go back</string>
 </resources>

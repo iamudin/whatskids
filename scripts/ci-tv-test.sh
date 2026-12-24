@@ -1,6 +1,6 @@
 #!/bin/sh
 # Dijalankan CI saat emulator Android TV sudah menyala.
-# Uji remote (REPEAT kali), lalu buka aplikasi dan ambil screenshot, termasuk ketika test gagal.
+# Menjalankan uji remote (REPEAT kali) lalu mengambil gambar setiap layar.
 PKG=com.whatskids.tv
 status=0
 
@@ -23,8 +23,8 @@ echo "=== Crash dan ANR ==="
 adb logcat -d -b crash | tail -n 80
 adb logcat -d | grep -E 'ANR in' | tail -n 10
 
-adb shell am start -W -n "$PKG/.MainActivity" || exit 1
-sleep 5
-adb exec-out screencap -p > whatskids-home.png
+# Gambar dan susunan setiap layar yang disimpan oleh test.
+adb pull "/sdcard/Android/data/$PKG/files/layar" layar
+python3 scripts/ringkas-layar.py layar
 
 exit $status

@@ -1,0 +1,92 @@
+package com.whatskids.tv.feature.common
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.Color
+import com.whatskids.tv.R
+import com.whatskids.tv.core.designsystem.theme.WhatsKidsColors
+import com.whatskids.tv.domain.model.AgeGroup
+import com.whatskids.tv.domain.model.Avatar
+import com.whatskids.tv.domain.model.CatalogId
+
+/** Pemetaan model domain ke tampilannya, supaya domain tidak bergantung pada resource Android. */
+data class CardVisuals(
+    @param:StringRes val titleRes: Int,
+    @param:DrawableRes val illustrationRes: Int,
+    val color: Color,
+)
+
+fun CatalogId.visuals(): CardVisuals = when (this) {
+    CatalogId.LEARNING ->
+        CardVisuals(R.string.section_learning, R.drawable.ic_section_learning, WhatsKidsColors.Sunny)
+    CatalogId.GAMES ->
+        CardVisuals(R.string.section_games, R.drawable.ic_section_games, WhatsKidsColors.Coral)
+    CatalogId.CINEMA ->
+        CardVisuals(R.string.section_cinema, R.drawable.ic_section_cinema, WhatsKidsColors.Sky)
+    CatalogId.STORIES ->
+        CardVisuals(R.string.section_stories, R.drawable.ic_section_stories, WhatsKidsColors.Lavender)
+    CatalogId.CREATIVE ->
+        CardVisuals(R.string.section_creative, R.drawable.ic_section_creative, WhatsKidsColors.Pink)
+    CatalogId.ACTIVITIES ->
+        CardVisuals(R.string.section_activities, R.drawable.ic_section_activities, WhatsKidsColors.Mint)
+    CatalogId.COLORS ->
+        CardVisuals(R.string.topic_colors, R.drawable.ic_topic_colors, WhatsKidsColors.Lavender)
+    CatalogId.SHAPES ->
+        CardVisuals(R.string.topic_shapes, R.drawable.ic_topic_shapes, WhatsKidsColors.Pink)
+    CatalogId.SOUNDS ->
+        CardVisuals(R.string.topic_sounds, R.drawable.ic_topic_sounds, WhatsKidsColors.Mint)
+    CatalogId.ANIMALS ->
+        CardVisuals(R.string.topic_animals, R.drawable.ic_topic_animals, WhatsKidsColors.Sunny)
+    CatalogId.OBJECTS ->
+        CardVisuals(R.string.topic_objects, R.drawable.ic_topic_objects, WhatsKidsColors.Sky)
+    CatalogId.LETTERS ->
+        CardVisuals(R.string.topic_letters, R.drawable.ic_section_learning, WhatsKidsColors.Pink)
+    CatalogId.NUMBERS ->
+        CardVisuals(R.string.topic_numbers, R.drawable.ic_topic_numbers, WhatsKidsColors.Sunny)
+    CatalogId.COUNTING ->
+        CardVisuals(R.string.topic_counting, R.drawable.ic_topic_counting, WhatsKidsColors.Lavender)
+    CatalogId.MATCHING ->
+        CardVisuals(R.string.topic_matching, R.drawable.ic_topic_matching, WhatsKidsColors.Mint)
+    CatalogId.PUZZLE ->
+        CardVisuals(R.string.topic_puzzle, R.drawable.ic_topic_puzzle, WhatsKidsColors.Coral)
+    CatalogId.BASIC_LANGUAGE ->
+        CardVisuals(R.string.topic_basic_language, R.drawable.ic_topic_language, WhatsKidsColors.Sky)
+    CatalogId.TIDY_TOYS ->
+        CardVisuals(R.string.habit_tidy_toys, R.drawable.ic_habit_tidy_toys, WhatsKidsColors.Mint)
+    CatalogId.BRUSH_TEETH ->
+        CardVisuals(R.string.habit_brush_teeth, R.drawable.ic_habit_brush_teeth, WhatsKidsColors.Lavender)
+    CatalogId.WASH_HANDS ->
+        CardVisuals(R.string.habit_wash_hands, R.drawable.ic_habit_wash_hands, WhatsKidsColors.Coral)
+    CatalogId.MAKE_BED ->
+        CardVisuals(R.string.habit_make_bed, R.drawable.ic_habit_make_bed, WhatsKidsColors.Sky)
+    CatalogId.SHARE ->
+        CardVisuals(R.string.habit_share, R.drawable.ic_habit_share, WhatsKidsColors.Sunny)
+    CatalogId.THANK_YOU ->
+        CardVisuals(R.string.habit_thank_you, R.drawable.ic_habit_thank_you, WhatsKidsColors.Mint)
+    CatalogId.POLITE_WORDS ->
+        CardVisuals(R.string.habit_polite_words, R.drawable.ic_habit_polite_words, WhatsKidsColors.Pink)
+    CatalogId.ROUTINE ->
+        CardVisuals(R.string.habit_routine, R.drawable.ic_habit_routine, WhatsKidsColors.Sky)
+}
+
+fun Avatar.visuals(): CardVisuals = when (this) {
+    Avatar.CAT ->
+        CardVisuals(R.string.avatar_cat, R.drawable.ic_avatar_cat, WhatsKidsColors.Sky)
+    Avatar.RABBIT ->
+        CardVisuals(R.string.avatar_rabbit, R.drawable.ic_avatar_rabbit, WhatsKidsColors.Coral)
+    Avatar.PANDA ->
+        CardVisuals(R.string.avatar_panda, R.drawable.ic_avatar_panda, WhatsKidsColors.Mint)
+    Avatar.FOX ->
+        CardVisuals(R.string.avatar_fox, R.drawable.ic_avatar_fox, WhatsKidsColors.Sunny)
+    Avatar.FROG ->
+        CardVisuals(R.string.avatar_frog, R.drawable.ic_avatar_frog, WhatsKidsColors.Lavender)
+    Avatar.CHICK ->
+        CardVisuals(R.string.avatar_chick, R.drawable.ic_avatar_chick, WhatsKidsColors.Pink)
+}
+
+fun AgeGroup.visuals(): CardVisuals = when (this) {
+    AgeGroup.TWO_TO_THREE ->
+        CardVisuals(R.string.age_two_to_three, R.drawable.ic_age_young, WhatsKidsColors.Mint)
+    AgeGroup.FOUR_TO_FIVE ->
+        CardVisuals(R.string.age_four_to_five, R.drawable.ic_age_older, WhatsKidsColors.Lavender)
+}

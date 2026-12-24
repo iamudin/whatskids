@@ -18,6 +18,9 @@ object WhatsKidsColors {
     val Lavender = Color(0xFFBBA4FA)
     val Pink = Color(0xFFFF9FC4)
     val Mint = Color(0xFF6BD8AA)
+
+    val HeroStart = Color(0xFFC4E6FF)
+    val HeroEnd = Color(0xFFE3D9FF)
 }
 
 internal val WhatsKidsColorScheme = lightColorScheme(

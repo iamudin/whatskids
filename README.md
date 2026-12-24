@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 1 (Foundation)**.
+Package: `com.whatskids.tv`. Status: **Phase 2 (Home & Navigation)**.
 
 ## Menjalankan
 
@@ -24,35 +24,46 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 
 ## Yang sudah ada
 
-- Home dengan enam kartu menu yang dapat dijelajahi dengan remote.
-- Satu layar sementara untuk bagian yang belum dibangun (`feature/section`), ditandai jelas di UI.
-- Design system: warna, tipografi, bentuk, jarak, dan komponen fokus yang seragam.
-- Bahasa Indonesia (default) dan Inggris, mengikuti bahasa perangkat.
+- Splash, Welcome, pemilihan profil, dan formulir profil anak empat langkah dengan keyboard huruf sendiri.
+- Sampai 5 profil anak, tersimpan hanya di TV (Room). Tanpa login.
+- Home: header, hero, menu utama, rekomendasi sesuai usia, dan kebiasaan baik.
+- Fokus kembali ke kartu yang sama setelah tombol Back.
+- Antarmuka selalu berbahasa Indonesia. Teks Inggris di `values-en` disiapkan untuk pilihan bahasa di Phase 8.
+
+## Yang masih sementara
+
+- `feature/comingsoon`: satu layar bersama untuk semua kartu yang belum dibangun, ditandai jelas di UI.
+- Tombol orang tua membuka layar sementara yang sama. Parent Mode dan PIN dibangun di Phase 8.
+- Baris Continue Learning belum tampil karena belum ada aktivitas nyata untuk dilanjutkan (Phase 3).
+- Mengubah dan menghapus profil belum tersedia; keduanya masuk Parent Mode.
 
 ## Struktur
 
 ```
 core/common         Logger
 core/designsystem   tema dan komponen bersama
+core/database       database Room
 core/navigation     rute dan NavHost
 domain              model dan interface repository, tanpa kode Android
-data                implementasi repository
+data                entity, DAO, dan implementasi repository
 di                  AppContainer
 feature/*           satu folder per layar: UiState, ViewModel, Screen
 ```
 
-Paket yang belum punya isi sengaja tidak dibuat: `core/media` (Phase 3), `core/database` dan
-`core/network` (Phase 7), `feature/profile` (Phase 2), `feature/parental` (Phase 8).
+Paket yang belum punya isi sengaja tidak dibuat: `core/media` (Phase 3), `core/network` (Phase 7),
+dan `feature/parental` (Phase 8).
 
 ## Keputusan arsitektur
 
 | Keputusan | Alasan | Konsekuensi |
 |---|---|---|
 | Satu modul Gradle | Kode masih kecil dan sesuai struktur yang diminta | Batas antar paket dijaga lewat disiplin, bukan compiler |
-| DI manual lewat `AppContainer` | Belum perlu plugin dan code generation | Tinjau pindah ke Hilt di Phase 7 saat Room dan Firebase masuk |
+| DI manual lewat `AppContainer` | Belum perlu plugin dan code generation | Tinjau pindah ke Hilt di Phase 7 saat Firebase masuk |
 | Kotlin bawaan AGP 9 | Plugin `kotlin.android` tidak lagi dipakai | Versi Kotlin mengikuti plugin Compose |
 | `LazyRow` dari Compose Foundation | Versi `tv-foundation` sudah deprecated | `tv-foundation` tidak dibutuhkan |
-| Firebase, Room, Media3 belum ditambahkan | Belum ada kode yang memakainya | Ditambahkan pada fasenya |
+| Room dipakai sejak Phase 2 | Profil anak harus tersimpan, dan Room memang database akhirnya | Tidak perlu memindahkan data di Phase 7. Setiap perubahan tabel butuh migrasi, skemanya ada di `app/schemas` |
+| Id profil dibawa oleh rute Home | Tidak ada status "profil aktif" global yang bisa tidak sinkron | Layar yang butuh profil menerima id lewat rute |
+| Firebase dan Media3 belum ditambahkan | Belum ada kode yang memakainya | Ditambahkan pada fasenya |
 | minSdk 26 | Adaptive icon dan perilaku Keystore yang lebih seragam | TV Android 7 ke bawah tidak didukung |
 
 AGP dikunci di 9.4.1, bukan 9.5, karena Kotlin 2.5.0 baru mendukung AGP sampai 9.4.1.

@@ -6,5 +6,5 @@ import com.whatskids.tv.di.DefaultAppContainer
 
 class WhatsKidsApplication : Application() {
 
-    val container: AppContainer by lazy { DefaultAppContainer() }
+    val container: AppContainer by lazy { DefaultAppContainer(this) }
 }
