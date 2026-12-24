@@ -128,6 +128,6 @@ private fun BoxScope.SpaceIcon() {
             Offset(size.width, size.height),
             Offset(size.width, 0f),
         )
-        corners.zipWithNext { from, to -> drawLine(color, from, to, stroke, StrokeCap.Round) }
+        corners.zipWithNext().forEach { (from, to) -> drawLine(color, from, to, stroke, StrokeCap.Round) }
     }
 }
