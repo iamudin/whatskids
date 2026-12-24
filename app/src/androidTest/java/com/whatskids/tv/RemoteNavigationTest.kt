@@ -70,7 +70,13 @@ class RemoteNavigationTest {
 
     private fun assertFocused(tag: String) {
         val found = device.wait(Until.hasObject(By.res(tag).focused(true)), TIMEOUT_MS)
-        assertTrue("Elemen '$tag' seharusnya fokus", found == true)
+        assertTrue("Elemen '$tag' seharusnya fokus, tetapi ${describeFocus()}", found == true)
+    }
+
+    /** Membedakan bug fokus di aplikasi dari dialog sistem emulator yang menutupi layar. */
+    private fun describeFocus(): String {
+        val focused = device.findObject(By.focused(true))
+        return "paket di depan=${device.currentPackageName}, fokus=${focused?.resourceName ?: "tidak ada"}"
     }
 
     private companion object {

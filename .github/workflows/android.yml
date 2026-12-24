@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      repeat:
+        description: Berapa kali uji remote diulang
+        default: "1"
 
 permissions:
   contents: read
@@ -22,7 +26,7 @@ jobs:
       - run: chmod +x gradlew
       - name: Build APK debug
         run: ./gradlew :app:assembleDebug --stacktrace
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: WhatsKids-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -50,16 +54,19 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          REPEAT: ${{ inputs.repeat || '1' }}
         with:
           api-level: 34
           target: android-tv
           arch: x86
           profile: tv_1080p
           script: sh scripts/ci-tv-test.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: hasil-emulator-tv
           path: |
             whatskids-home.png
-            app/build/reports/androidTests/
+            gagal-*.png
+            test-remote.txt
