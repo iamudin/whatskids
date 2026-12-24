@@ -280,4 +280,9 @@
     <plurals name="parent_finished_times">
         <item quantity="other">Selesai %1$d×</item>
     </plurals>
+    <string name="privacy_title">Privasi</string>
+    <string name="privacy_device">• Nama panggilan, usia, kemajuan, waktu main, dan gambar anak disimpan di TV ini.</string>
+    <string name="privacy_account">• Hanya bila Anda masuk akun, email Anda serta profil dan kemajuan anak disimpan juga di layanan Firebase milik Google.</string>
+    <string name="privacy_none">• Tidak ada iklan, pelacakan, lokasi, mikrofon, kamera, atau chat.</string>
+    <string name="privacy_delete">• Hapus kapan saja: Profil anak > Hapus profil, atau Akun > Hapus akun.</string>
 </resources>

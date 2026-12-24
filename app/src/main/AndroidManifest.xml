@@ -21,10 +21,11 @@
         </intent>
     </queries>
 
-    <!-- allowBackup=false: data anak tidak ikut tersalin ke cadangan cloud. -->
+    <!-- allowBackup=false (Android 11 ke bawah) dan dataExtractionRules: data anak tetap di TV ini. -->
     <application
         android:name=".WhatsKidsApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:banner="@drawable/banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

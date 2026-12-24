@@ -44,6 +44,7 @@ import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
 import com.whatskids.tv.feature.common.ActivityNotFound
 import com.whatskids.tv.feature.common.ActivityTestTags
 import com.whatskids.tv.feature.common.FinishedContent
+import com.whatskids.tv.feature.common.KeepScreenOn
 import com.whatskids.tv.feature.common.visuals
 
 @Composable
@@ -89,6 +90,7 @@ private fun PlayerError(@StringRes message: Int, onClose: () -> Unit) {
  */
 @Composable
 private fun WatchingContent(state: VideoUiState.Watching, viewModel: VideoViewModel) {
+    KeepScreenOn(isActive = state.playback.isPlaying)
     val videoFocus = remember { FocusRequester() }
     LaunchedEffect(state.areControlsVisible) {
         if (!state.areControlsVisible) videoFocus.requestFocus()

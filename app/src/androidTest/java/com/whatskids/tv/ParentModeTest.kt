@@ -58,7 +58,9 @@ class ParentModeTest {
         ParentPage.entries.drop(1).forEach { page ->
             remote.down().assertFocused(page(page)).capture("54-${page.name.lowercase()}")
         }
-        repeat(ParentPage.entries.size - 1 - ParentPage.CONTENT.ordinal) { remote.up() }
+        remote.up().assertFocused(page(ParentPage.ACCOUNT)).right().assertFocused(ParentTestTags.PRIVACY).ok()
+        remote.assertFocused(ParentTestTags.CANCEL).capture("61-privasi").ok().assertFocused(page(ParentPage.ACCOUNT))
+        repeat(ParentPage.ACCOUNT.ordinal - ParentPage.CONTENT.ordinal) { remote.up() }
         remote.assertFocused(page(ParentPage.CONTENT)).right()
 
         val games = ParentTestTags.section(CatalogId.GAMES.key)

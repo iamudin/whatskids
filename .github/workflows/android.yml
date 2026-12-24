@@ -52,6 +52,11 @@ jobs:
           rm app/google-services.json
       - name: Lint
         run: ./gradlew :app:lintDebug
+      # Tanpa tanda tangan: hanya memastikan paket untuk Play Store bisa dibuat.
+      - name: Paket rilis
+        run: |
+          ./gradlew :app:bundleRelease
+          ls -l app/build/outputs/bundle/release
 
   # Security Rules diuji di Firebase Emulator, bukan di proyek Firebase sungguhan.
   firebase-rules:
@@ -105,6 +110,8 @@ jobs:
           nohup firebase emulators:start --project demo-whatskids > ../firebase-emulator.log 2>&1 &
           for i in $(seq 60); do curl -s http://127.0.0.1:8080 > /dev/null && exit 0; sleep 2; done
           cat ../firebase-emulator.log; exit 1
+      - name: Build rilis untuk diuji
+        run: ./gradlew :app:assembleRelease -PujiRilis
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           REPEAT: ${{ inputs.repeat || '1' }}
@@ -121,4 +128,5 @@ jobs:
           path: |
             layar/
             gagal-*.png
+            rilis/
             test-remote.txt

@@ -76,6 +76,7 @@ fun ParentScreen(viewModel: ParentViewModel, profileForm: ProfileFormSource, onC
             onConfirm = viewModel::onSignOut,
             onCancel = viewModel::onCloseOverlay,
         )
+        ParentOverlay.Privacy -> PrivacyScreen(viewModel::onCloseOverlay)
         is ParentOverlay.Account -> AccountFormContent(overlay, viewModel::onSubmitAccount)
     }
 }
@@ -235,6 +236,7 @@ object ParentTestTags {
     const val DELETE_CHILD = "parent_delete_child"
     const val ADD_CHILD = "parent_add_child"
     const val DOWNLOADS = "parent_downloads"
+    const val PRIVACY = "parent_privacy"
     const val CHANGE_PIN = "parent_change_pin"
     const val CONFIRM = "parent_confirm"
     const val CANCEL = "parent_cancel"

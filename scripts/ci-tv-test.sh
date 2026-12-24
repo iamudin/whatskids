@@ -30,4 +30,7 @@ adb logcat -d -s WKSUARA:I | grep WKSUARA
 adb pull "/sdcard/Android/data/$PKG/files/layar" layar
 python3 scripts/ringkas-layar.py layar
 
+echo "=== Build rilis, tanpa internet ==="
+python3 scripts/uji-rilis.py app/build/outputs/apk/release/app-release.apk || status=1
+
 exit $status

@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 8 (Parent Mode)**.
+Package: `com.whatskids.tv`. Status: **Phase 9 (Testing & Release)**, versi 1.0.0.
 
 ## Menjalankan
 
@@ -20,7 +20,10 @@ Lewat terminal:
 ```
 
 Lewat GitHub: `.github/workflows/android.yml` membangun APK, membuka aplikasi di emulator
-Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions > Artifacts.
+Android TV, menguji D-pad, menguji Security Rules di Firebase Emulator, mencoba build rilis tanpa internet, dan menyimpan
+screenshot. Hasilnya ada di tab Actions > Artifacts.
+
+Cara menerbitkan, hasil pemeriksaan keamanan, dan daftar periksa sebelum terbit ada di [`docs/RILIS.md`](docs/RILIS.md).
 
 ## Yang sudah ada
 
@@ -51,6 +54,8 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 
 - Masuk akun dan video cloud sudah ada, tetapi belum pernah dicoba dengan proyek Firebase sungguhan; pengujiannya
   memakai Firebase Emulator.
+- Belum pernah dicoba di TV sungguhan oleh CI. Emulator menggambar dengan perangkat lunak, jadi kelancaran animasinya
+  tidak bisa dinilai dari sana.
 - Batas waktu dan pilihan isi tersimpan per TV, belum ikut disamakan lewat akun.
 - Aplikasi belum mengenali gerakan anak; rangkaian gerak hanya memberi contoh dan aba-aba.
 - Suara hewan masih berupa tiruan bunyi yang diucapkan narator, bukan rekaman hewan asli.
