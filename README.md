@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 5 (Stories & Creative)**.
+Package: `com.whatskids.tv`. Status: **Phase 6 (Cinema & Activities)**.
 
 ## Menjalankan
 
@@ -33,6 +33,10 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
   puzzle, kelompokkan, lanjutkan pola). Tanpa batas waktu, nyawa, atau hukuman; setiap permainan selesai memberi satu bintang.
 - Dongeng: 6 cerita asli dua bahasa dengan ilustrasi dan narasi, dilanjutkan dari halaman terakhir.
 - Kreasi: 6 gambar mewarnai, menggambar bebas di kotak 16×10, pola, dan galeri. Karya tersimpan otomatis.
+- Video: 6 animasi asli dengan musik dan teks dua bahasa. Bisa dijeda, digeser 10 detik, disukai, dan
+  dilanjutkan dari posisi terakhir. Semua video ada di dalam aplikasi, jadi bisa ditonton tanpa internet.
+- Aktivitas: 5 rangkaian gerak bersama Bimo yang maju sendiri, dan panduan kebiasaan baik. Anak sendiri yang
+  menandai kebiasaan hari ini; TV tidak memeriksa apa pun.
 - Materi tersedia dalam bahasa Indonesia dan Inggris, mengikuti bahasa belajar di profil.
 - Progress per anak, baris Lanjutkan belajar, dan pelajaran yang dilanjutkan dari kartu terakhir.
 - Fokus kembali ke kartu yang sama setelah tombol Back.
@@ -40,8 +44,8 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 
 ## Yang masih sementara
 
-- `feature/comingsoon`: satu layar bersama untuk semua kartu yang belum dibangun, ditandai jelas di UI.
-- Tombol orang tua membuka layar sementara yang sama. Parent Mode dan PIN dibangun di Phase 8.
+- Tombol orang tua membuka layar sementara. Parent Mode dan PIN dibangun di Phase 8.
+- Aplikasi belum mengenali gerakan anak; rangkaian gerak hanya memberi contoh dan aba-aba.
 - Suara hewan masih berupa tiruan bunyi yang diucapkan narator, bukan rekaman hewan asli.
 - Mengubah dan menghapus profil belum tersedia; keduanya masuk Parent Mode.
 
@@ -100,5 +104,5 @@ AGP dikunci di 9.4.1, bukan 9.5, karena Kotlin 2.5.0 baru mendukung AGP sampai 9
 
 ## Lisensi aset
 
-Ilustrasi Bimo dan ikon dibuat khusus untuk proyek ini. Font Poppins © The Poppins Project Authors,
+Ilustrasi Bimo, ikon, video, dan musik dibuat khusus untuk proyek ini. Font Poppins © The Poppins Project Authors,
 SIL Open Font License 1.1 (https://scripts.sil.org/OFL); lisensinya tercantum di metadata font.

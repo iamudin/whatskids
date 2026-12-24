@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -21,44 +20,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.whatskids.tv.R
 import com.whatskids.tv.core.designsystem.component.WkButton
-import com.whatskids.tv.core.designsystem.component.WkMessage
 import com.whatskids.tv.core.designsystem.component.WkScreen
 import com.whatskids.tv.core.designsystem.component.rememberInitialFocusRequester
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsColors
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
-import com.whatskids.tv.feature.common.visuals
 
 private const val PARENT_MODE_PHASE = 8
-
-/**
- * PLACEHOLDER. Satu layar bersama untuk bagian yang belum dibangun, dan layar ini mengatakannya
- * terus terang. Diganti layar asli modul demi modul.
- */
-@Composable
-fun ComingSoonScreen(viewModel: ComingSoonViewModel, onBack: () -> Unit) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    ComingSoonLayout(onBack = onBack) {
-        when (val state = uiState) {
-            ComingSoonUiState.Loading -> Unit
-            ComingSoonUiState.NotFound -> WkMessage(stringResource(R.string.coming_soon_not_found))
-            is ComingSoonUiState.InDevelopment -> {
-                val visuals = state.id.visuals()
-                ComingSoonContent(
-                    title = stringResource(visuals.titleRes),
-                    body = stringResource(R.string.coming_soon_body),
-                    illustration = visuals.illustrationRes,
-                    color = visuals.color,
-                    phase = state.phase,
-                )
-            }
-        }
-    }
-}
 
 /** PLACEHOLDER Parent Mode. Belum membuka pengaturan apa pun, jadi belum membutuhkan PIN. */
 @Composable
@@ -91,7 +62,7 @@ private fun ComingSoonLayout(onBack: () -> Unit, content: @Composable () -> Unit
             ),
         ) {
             content()
-            // Tombol selalu ada pada semua state, jadi fokus tidak pernah hilang.
+            // Satu-satunya elemen yang bisa dipilih di layar ini.
             WkButton(
                 text = stringResource(R.string.action_back),
                 onClick = onBack,

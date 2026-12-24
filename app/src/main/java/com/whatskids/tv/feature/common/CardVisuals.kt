@@ -97,6 +97,28 @@ fun CatalogId.visuals(): CardVisuals = when (this) {
         CardVisuals(R.string.studio_drawing, R.drawable.ic_create_drawing, WhatsKidsColors.Coral)
     CatalogId.GALLERY ->
         CardVisuals(R.string.studio_gallery, R.drawable.ic_create_gallery, WhatsKidsColors.Sunny)
+    CatalogId.VIDEO_COUNT ->
+        CardVisuals(R.string.video_count, R.drawable.ic_topic_counting, WhatsKidsColors.Sunny)
+    CatalogId.VIDEO_ALPHABET ->
+        CardVisuals(R.string.video_alphabet, R.drawable.ic_section_learning, WhatsKidsColors.Sky)
+    CatalogId.VIDEO_COLORS ->
+        CardVisuals(R.string.video_colors, R.drawable.ic_topic_colors, WhatsKidsColors.Lavender)
+    CatalogId.VIDEO_ANIMALS ->
+        CardVisuals(R.string.video_animals, R.drawable.ic_pic_lion, WhatsKidsColors.Mint)
+    CatalogId.VIDEO_WASH_HANDS ->
+        CardVisuals(R.string.video_wash_hands, R.drawable.ic_habit_wash_hands, WhatsKidsColors.Coral)
+    CatalogId.VIDEO_BEDTIME ->
+        CardVisuals(R.string.video_bedtime, R.drawable.ic_section_stories, WhatsKidsColors.Lavender)
+    CatalogId.MOVE_WARMUP ->
+        CardVisuals(R.string.move_warmup, R.drawable.pose_arms_up, WhatsKidsColors.Sunny)
+    CatalogId.MOVE_DANCE ->
+        CardVisuals(R.string.move_dance, R.drawable.pose_lean_left, WhatsKidsColors.Pink)
+    CatalogId.MOVE_ANIMALS ->
+        CardVisuals(R.string.move_animals, R.drawable.ic_avatar_frog, WhatsKidsColors.Mint)
+    CatalogId.MOVE_FOLLOW ->
+        CardVisuals(R.string.move_follow, R.drawable.pose_clap, WhatsKidsColors.Sky)
+    CatalogId.MOVE_TOGETHER ->
+        CardVisuals(R.string.move_together, R.drawable.pose_arms_side, WhatsKidsColors.Lavender)
     CatalogId.TIDY_TOYS ->
         CardVisuals(R.string.habit_tidy_toys, R.drawable.ic_habit_tidy_toys, WhatsKidsColors.Mint)
     CatalogId.BRUSH_TEETH ->

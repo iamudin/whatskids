@@ -16,8 +16,8 @@ private const val MAX_TEXT_LENGTH = 90
 class StoryContentTest {
 
     @Test
-    fun everyStoryCardHasAStory() = runTest {
-        assertTrue(stories().all { it.pages.size >= 5 })
+    fun everyStoryAndHabitCardHasPages() = runTest {
+        assertTrue(stories().all { it.pages.size >= 3 })
     }
 
     @Test
@@ -41,6 +41,6 @@ class StoryContentTest {
     }
 
     private suspend fun stories(): List<Story> = CatalogId.entries
-        .filter { it.kind == CatalogKind.STORY }
+        .filter { it.kind == CatalogKind.STORY || it.kind == CatalogKind.HABIT }
         .map { id -> checkNotNull(LocalStoryRepository().getStory(id)) { "$id belum punya cerita" } }
 }

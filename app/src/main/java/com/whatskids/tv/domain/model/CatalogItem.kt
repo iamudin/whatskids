@@ -1,6 +1,6 @@
 package com.whatskids.tv.domain.model
 
-enum class CatalogKind { SECTION, TOPIC, GAME, STORY, COLORING, STUDIO, HABIT }
+enum class CatalogKind { SECTION, TOPIC, GAME, STORY, COLORING, STUDIO, VIDEO, MOVE, HABIT }
 
 /** [key] dipakai pada rute navigasi dan test, jadi jangan diubah setelah rilis. */
 enum class CatalogId(val key: String, val kind: CatalogKind) {
@@ -49,6 +49,19 @@ enum class CatalogId(val key: String, val kind: CatalogKind) {
     DRAWING("drawing", CatalogKind.STUDIO),
     GALLERY("gallery", CatalogKind.STUDIO),
 
+    VIDEO_COUNT("video_count", CatalogKind.VIDEO),
+    VIDEO_ALPHABET("video_alphabet", CatalogKind.VIDEO),
+    VIDEO_COLORS("video_colors", CatalogKind.VIDEO),
+    VIDEO_ANIMALS("video_animals", CatalogKind.VIDEO),
+    VIDEO_WASH_HANDS("video_wash_hands", CatalogKind.VIDEO),
+    VIDEO_BEDTIME("video_bedtime", CatalogKind.VIDEO),
+
+    MOVE_WARMUP("move_warmup", CatalogKind.MOVE),
+    MOVE_DANCE("move_dance", CatalogKind.MOVE),
+    MOVE_ANIMALS("move_animals", CatalogKind.MOVE),
+    MOVE_FOLLOW("move_follow", CatalogKind.MOVE),
+    MOVE_TOGETHER("move_together", CatalogKind.MOVE),
+
     TIDY_TOYS("tidy_toys", CatalogKind.HABIT),
     BRUSH_TEETH("brush_teeth", CatalogKind.HABIT),
     WASH_HANDS("wash_hands", CatalogKind.HABIT),
@@ -64,10 +77,8 @@ enum class CatalogId(val key: String, val kind: CatalogKind) {
     }
 }
 
-/** [plannedPhase] adalah fase yang akan mengisi item ini, atau null bila sudah bisa dimainkan. */
 data class CatalogItem(
     val id: CatalogId,
-    val plannedPhase: Int?,
     val ageGroups: Set<AgeGroup> = AgeGroup.entries.toSet(),
 )
 
@@ -76,9 +87,13 @@ data class CatalogCard(
     val item: CatalogItem,
     val progress: Float? = null,
     val stars: Int = 0,
+    val isDoneToday: Boolean = false,
 )
 
-enum class RowKind { SECTION, CONTINUE, TOPIC, MORE_TOPICS, GUESSING_GAME, MATCHING_GAME, STORY, CALM_STORY, COLORING, STUDIO, HABIT }
+enum class RowKind {
+    SECTION, CONTINUE, TOPIC, MORE_TOPICS, GUESSING_GAME, MATCHING_GAME, STORY, CALM_STORY,
+    COLORING, STUDIO, FAVORITE_VIDEO, LEARNING_VIDEO, CALM_VIDEO, MOVE, HABIT,
+}
 
 data class CatalogRow(
     val kind: RowKind,

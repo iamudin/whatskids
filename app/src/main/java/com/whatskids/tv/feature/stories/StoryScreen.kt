@@ -1,5 +1,6 @@
 package com.whatskids.tv.feature.stories
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -20,11 +22,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.whatskids.tv.R
+import com.whatskids.tv.core.designsystem.component.WkButton
 import com.whatskids.tv.core.designsystem.component.WkFocusSurface
 import com.whatskids.tv.core.designsystem.component.WkProgressBar
 import com.whatskids.tv.core.designsystem.component.WkScreen
 import com.whatskids.tv.core.designsystem.component.rememberInitialFocusRequester
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
+import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.STAGE_HEIGHT
 import com.whatskids.tv.domain.model.STAGE_WIDTH
 import com.whatskids.tv.feature.common.ActivityFrame
@@ -46,6 +50,12 @@ fun StoryScreen(viewModel: StoryViewModel, onClose: () -> Unit) {
             StoryUiState.Loading -> Unit
             StoryUiState.NotFound -> ActivityNotFound(onClose, Modifier.align(Alignment.Center))
             is StoryUiState.Reading -> ReadingContent(state, isVoiceMissing, viewModel)
+            is StoryUiState.AskHabit -> HabitQuestion(
+                habit = state.habit,
+                onDone = viewModel::onHabitDone,
+                onLater = onClose,
+                modifier = Modifier.align(Alignment.Center),
+            )
             is StoryUiState.Finished -> FinishedContent(
                 activity = state.story,
                 nickname = state.nickname,
@@ -107,7 +117,42 @@ private fun ReadingContent(
     }
 }
 
+@Composable
+private fun HabitQuestion(
+    habit: CatalogId,
+    onDone: () -> Unit,
+    onLater: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val visuals = habit.visuals()
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceLarge),
+    ) {
+        Image(painterResource(visuals.illustrationRes), null, Modifier.size(200.dp))
+        Text(text = stringResource(visuals.titleRes), style = MaterialTheme.typography.displaySmall)
+        Text(text = stringResource(R.string.habit_question), style = MaterialTheme.typography.headlineSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceLarge)) {
+            WkButton(
+                text = stringResource(R.string.habit_done),
+                onClick = onDone,
+                modifier = Modifier
+                    .testTag(StoryTestTags.HABIT_DONE)
+                    .focusRequester(rememberInitialFocusRequester()),
+            )
+            WkButton(
+                text = stringResource(R.string.habit_later),
+                onClick = onLater,
+                modifier = Modifier.testTag(StoryTestTags.HABIT_LATER),
+            )
+        }
+    }
+}
+
 object StoryTestTags {
     const val STAGE = "story_stage"
     const val TEXT = "story_text"
+    const val HABIT_DONE = "habit_done"
+    const val HABIT_LATER = "habit_later"
 }

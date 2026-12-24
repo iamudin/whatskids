@@ -16,6 +16,7 @@ import com.whatskids.tv.feature.common.catalogCardTag
 import com.whatskids.tv.feature.home.HomeTestTags
 import com.whatskids.tv.feature.profile.AddProfileTestTags
 import com.whatskids.tv.feature.profile.ProfilesTestTags
+import com.whatskids.tv.feature.stories.StoryTestTags
 import com.whatskids.tv.feature.welcome.WelcomeTestTags
 import com.whatskids.tv.testing.TvRemote
 import kotlinx.coroutines.runBlocking
@@ -139,10 +140,8 @@ class RemoteNavigationTest {
         moveToStart(habits)
         remote.right().right().right().assertFocused(habits[3])
 
-        remote.ok().assertFocused(ComingSoonTestTags.BACK).capture("9-segera-hadir")
+        remote.ok().assertFocused(StoryTestTags.STAGE)
         remote.back().assertFocused(habits[3])
-        remote.ok().assertFocused(ComingSoonTestTags.BACK)
-        remote.ok().assertFocused(habits[3])
     }
 
     @Test

@@ -22,14 +22,16 @@ import androidx.tv.material3.MaterialTheme
 @Composable
 fun WkScreen(
     modifier: Modifier = Modifier,
+    background: Brush = Brush.verticalGradient(
+        listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceVariant),
+    ),
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(colors.background, colors.surfaceVariant)))
+                .background(background)
                 .semantics { testTagsAsResourceId = true },
             content = content,
         )

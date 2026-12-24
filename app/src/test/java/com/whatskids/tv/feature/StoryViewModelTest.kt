@@ -6,6 +6,7 @@ import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.feature.choice.ActivityAudio
 import com.whatskids.tv.feature.stories.StoryUiState
 import com.whatskids.tv.feature.stories.StoryViewModel
+import com.whatskids.tv.testing.FakeHabitRepository
 import com.whatskids.tv.testing.FakeProfileRepository
 import com.whatskids.tv.testing.FakeProgressRepository
 import com.whatskids.tv.testing.MainDispatcherRule
@@ -24,6 +25,7 @@ class StoryViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val narrator = RecordingNarrator()
+    private val habits = FakeHabitRepository()
 
     @Test
     fun everyPageIsReadAloudUntilTheEnd() {
@@ -68,12 +70,29 @@ class StoryViewModelTest {
         assertTrue(narrator.isStopped)
     }
 
+    @Test
+    fun habitIsRecordedOnlyWhenTheChildSaysItIsDone() {
+        val progress = FakeProgressRepository()
+        val viewModel = story("brush_teeth", progress)
+        repeat(viewModel.reading().total) { viewModel.onNext() }
+
+        assertEquals(StoryUiState.AskHabit(CatalogId.BRUSH_TEETH), viewModel.uiState.value)
+        assertTrue(habits.saved.isEmpty())
+
+        viewModel.onHabitDone()
+        assertEquals(StoryUiState.Finished(CatalogId.BRUSH_TEETH, "Budi"), viewModel.uiState.value)
+        assertEquals(CatalogId.BRUSH_TEETH, habits.saved.single().habit)
+        // Kebiasaan tidak ikut muncul di baris Lanjutkan belajar.
+        assertTrue(progress.saved.isEmpty())
+    }
+
     private fun story(key: String, progress: FakeProgressRepository = FakeProgressRepository()) = StoryViewModel(
         profileId = 1,
         storyKey = key,
         profiles = FakeProfileRepository(listOf(childProfile(1))),
         stories = LocalStoryRepository(),
         progress = progress,
+        habits = habits,
         audio = ActivityAudio(narrator, RecordingEffects()),
         logger = RecordingLogger(),
     )

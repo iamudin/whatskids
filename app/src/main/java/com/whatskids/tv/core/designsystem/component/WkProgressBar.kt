@@ -9,12 +9,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 
 @Composable
-fun WkProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 8.dp) {
+fun WkProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    height: Dp = 8.dp,
+    fillColor: Color = MaterialTheme.colorScheme.primary,
+) {
     Box(
         modifier = modifier
             .height(height)
@@ -25,7 +31,7 @@ fun WkProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 8
             Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                .background(fillColor, CircleShape),
         )
     }
 }

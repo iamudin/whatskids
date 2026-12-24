@@ -29,7 +29,8 @@ import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
 
 /**
  * Kartu gambar besar dengan label pendek. Ukuran kartu ditentukan pemanggil lewat [modifier].
- * [progress] 0..1 menampilkan garis kemajuan di bawah label, [stars] menampilkan jumlah bintang.
+ * [progress] 0..1 menampilkan garis kemajuan di bawah label, [stars] menampilkan jumlah bintang,
+ * dan [isDone] menampilkan tanda centang.
  */
 @Composable
 fun WkPictureCard(
@@ -43,6 +44,7 @@ fun WkPictureCard(
     onFocused: () -> Unit = {},
     progress: Float? = null,
     stars: Int = 0,
+    isDone: Boolean = false,
 ) {
     WkFocusSurface(
         onClick = onClick,
@@ -77,6 +79,13 @@ fun WkPictureCard(
             progress?.let { WkProgressBar(progress = it, modifier = Modifier.fillMaxWidth(0.7f)) }
         }
         if (stars > 0) StarBadge(stars, Modifier.align(Alignment.TopEnd))
+        if (isDone) {
+            Image(
+                painter = painterResource(R.drawable.ic_check),
+                contentDescription = stringResource(R.string.habit_done_description),
+                modifier = Modifier.align(Alignment.TopStart).padding(WhatsKidsDimens.SpaceMedium).size(26.dp),
+            )
+        }
     }
 }
 

@@ -75,10 +75,8 @@
     <string name="habit_polite_words">Say please and sorry</string>
     <string name="habit_routine">Morning and night routine</string>
 
-    <string name="coming_soon_body">Bimo is getting this part ready.</string>
     <string name="coming_soon_parent_body">Settings for parents are being prepared.</string>
     <string name="coming_soon_phase">Coming in Phase %1$d</string>
-    <string name="coming_soon_not_found">This page could not be found.</string>
 
     <string name="action_back">Go back</string>
 
@@ -139,4 +137,35 @@
     <string name="art_delete_yes">Yes, delete</string>
     <string name="art_save_failed">Oops, the picture is not saved yet.</string>
     <string name="gallery_empty">Nothing here yet. Let us colour something!</string>
+
+    <string name="video_count">Count to 10</string>
+    <string name="video_alphabet">A to Z</string>
+    <string name="video_colors">Bimo and the colours</string>
+    <string name="video_animals">Animal parade</string>
+    <string name="video_wash_hands">Let us wash our hands!</string>
+    <string name="video_bedtime">A calm night</string>
+    <string name="move_warmup">Morning warm-up</string>
+    <string name="move_dance">Dance with Bimo</string>
+    <string name="move_animals">Move like animals</string>
+    <string name="move_follow">Follow Bimo</string>
+    <string name="move_together">With mum and dad</string>
+    <string name="row_favorite_videos">My favourite videos</string>
+    <string name="row_learning_videos">Watch and learn</string>
+    <string name="row_calm_videos">Good habits and quiet time</string>
+    <string name="row_move">Move with Bimo</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_rewind">Back 10 seconds</string>
+    <string name="player_forward">Forward 10 seconds</string>
+    <string name="player_subtitles_on">Turn subtitles on</string>
+    <string name="player_subtitles_off">Turn subtitles off</string>
+    <string name="player_favorite_add">Add to favourites</string>
+    <string name="player_favorite_remove">Remove from favourites</string>
+    <string name="player_error">Oops, this video could not be played.</string>
+    <string name="move_paused">Taking a break</string>
+    <string name="move_hint">OK to pause, right for the next move</string>
+    <string name="habit_question">Have you done it today?</string>
+    <string name="habit_done">Yes!</string>
+    <string name="habit_later">Later</string>
+    <string name="habit_done_description">Done today</string>
 </resources>

@@ -1,24 +1,35 @@
 package com.whatskids.tv.testing
 
+import android.view.SurfaceView
 import com.whatskids.tv.core.common.Logger
 import com.whatskids.tv.core.media.Narrator
+import com.whatskids.tv.core.media.PlaybackState
 import com.whatskids.tv.core.media.SoundEffect
 import com.whatskids.tv.core.media.SoundEffects
 import com.whatskids.tv.core.media.SpeechLine
+import com.whatskids.tv.core.media.VideoPlayer
+import com.whatskids.tv.data.repository.LocalCatalogRepository
+import com.whatskids.tv.data.repository.LocalLessonRepository
+import com.whatskids.tv.data.repository.LocalStoryRepository
 import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.Artwork
 import com.whatskids.tv.domain.model.Avatar
 import com.whatskids.tv.domain.model.CatalogId
-import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.model.ChildProfile
+import com.whatskids.tv.domain.model.HabitCheck
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.domain.model.NEW_ARTWORK_ID
 import com.whatskids.tv.domain.model.NewChildProfile
+import com.whatskids.tv.domain.model.Video
+import com.whatskids.tv.domain.model.VideoProgress
 import com.whatskids.tv.domain.repository.ArtworkRepository
 import com.whatskids.tv.domain.repository.CatalogRepository
+import com.whatskids.tv.domain.repository.HabitRepository
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
+import com.whatskids.tv.domain.repository.VideoHistoryRepository
+import com.whatskids.tv.domain.usecase.CatalogSources
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,14 +70,6 @@ class FakeProfileRepository(initial: List<ChildProfile> = emptyList()) : Profile
         profiles.update { it + child }
         return id
     }
-}
-
-class FakeCatalogRepository(private val source: Flow<List<CatalogItem>>) : CatalogRepository {
-
-    override fun observeItems(): Flow<List<CatalogItem>> = source
-
-    override fun observeItem(id: CatalogId): Flow<CatalogItem?> =
-        source.map { list -> list.find { it.id == id } }
 }
 
 /** Satu anak saja. Entri terbaru selalu berada di depan. */
@@ -114,6 +117,87 @@ class FakeArtworkRepository : ArtworkRepository {
 
     override suspend fun delete(id: Long) = artworks.update { list -> list.filter { it.id != id } }
 }
+
+class FakeVideoHistoryRepository(initial: List<VideoProgress> = emptyList()) : VideoHistoryRepository {
+
+    private val history = MutableStateFlow(initial)
+    val saved: List<VideoProgress> get() = history.value
+
+    override fun observeHistory(profileId: Long): Flow<List<VideoProgress>> = history
+
+    override suspend fun savePosition(profileId: Long, video: CatalogId, positionMs: Long, durationMs: Long) =
+        change(video) { it.copy(positionMs = positionMs, durationMs = durationMs) }
+
+    override suspend fun recordFinished(profileId: Long, video: CatalogId) =
+        change(video) { it.copy(positionMs = 0, completions = it.completions + 1) }
+
+    override suspend fun setFavorite(profileId: Long, video: CatalogId, isFavorite: Boolean) =
+        change(video) { it.copy(isFavorite = isFavorite) }
+
+    private fun change(video: CatalogId, edit: (VideoProgress) -> VideoProgress) = history.update { list ->
+        val old = list.find { it.video == video } ?: VideoProgress(video, 0, 0, isFavorite = false, completions = 0)
+        listOf(edit(old)) + (list - old)
+    }
+}
+
+class FakeHabitRepository(initial: List<HabitCheck> = emptyList()) : HabitRepository {
+
+    private val checks = MutableStateFlow(initial)
+    val saved: List<HabitCheck> get() = checks.value
+
+    override fun observeChecks(profileId: Long): Flow<List<HabitCheck>> = checks
+
+    override suspend fun check(profileId: Long, habit: CatalogId) =
+        checks.update { (it + HabitCheck(habit, today())).distinct() }
+
+    override fun today(): Long = TODAY
+
+    companion object {
+        const val TODAY = 20_000L
+    }
+}
+
+class FakeVideoPlayer : VideoPlayer {
+    override val state = MutableStateFlow(PlaybackState())
+    var startPositionMs = -1L
+    var subtitleLanguage: LearningLanguage? = null
+    var isReleased = false
+
+    override fun load(video: Video, startPositionMs: Long) {
+        this.startPositionMs = startPositionMs
+        state.value = PlaybackState(isPlaying = true, positionMs = startPositionMs, durationMs = 30_000)
+    }
+
+    override fun play() = state.update { it.copy(isPlaying = true) }
+    override fun pause() = state.update { it.copy(isPlaying = false) }
+    override fun seekBy(offsetMs: Long) = state.update {
+        it.copy(positionMs = (it.positionMs + offsetMs).coerceIn(0, it.durationMs))
+    }
+
+    override fun showSubtitles(language: LearningLanguage?) {
+        subtitleLanguage = language
+    }
+
+    override fun attach(surface: SurfaceView) = Unit
+    override fun detach(surface: SurfaceView) = Unit
+    override fun release() {
+        isReleased = true
+    }
+}
+
+fun catalogSources(
+    catalog: CatalogRepository = LocalCatalogRepository(),
+    progress: List<LessonProgress> = emptyList(),
+    videos: List<VideoProgress> = emptyList(),
+    habits: List<HabitCheck> = emptyList(),
+) = CatalogSources(
+    catalog = catalog,
+    lessons = LocalLessonRepository(),
+    stories = LocalStoryRepository(),
+    progress = FakeProgressRepository(progress),
+    videos = FakeVideoHistoryRepository(videos),
+    habits = FakeHabitRepository(habits),
+)
 
 class RecordingNarrator : Narrator {
     private val _missingVoices = MutableStateFlow<Set<LearningLanguage>>(emptySet())

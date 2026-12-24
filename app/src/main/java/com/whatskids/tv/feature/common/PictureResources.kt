@@ -66,6 +66,12 @@ fun PictureId.drawable(): Int = when (this) {
     PictureId.TREE -> R.drawable.ic_tree
     PictureId.SUN -> R.drawable.ic_sun
     PictureId.WATER_DROP -> R.drawable.ic_habit_wash_hands
+    PictureId.TOY_BOX -> R.drawable.ic_habit_tidy_toys
+    PictureId.BED -> R.drawable.ic_habit_make_bed
+    PictureId.GIFT -> R.drawable.ic_habit_share
+    PictureId.POLITE_WORDS -> R.drawable.ic_habit_polite_words
+    PictureId.TOOTHBRUSH -> R.drawable.ic_toothbrush
+    PictureId.SOAP -> R.drawable.ic_soap
     PictureId.CIRCLE -> R.drawable.ic_shape_circle
     PictureId.SQUARE -> R.drawable.ic_shape_square
     PictureId.TRIANGLE -> R.drawable.ic_shape_triangle

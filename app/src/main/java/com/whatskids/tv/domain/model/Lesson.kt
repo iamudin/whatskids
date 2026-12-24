@@ -71,6 +71,7 @@ data class LessonProgress(
     val lastIndex: Int,
     val seenCount: Int,
     val completions: Int,
+    val updatedAt: Long = 0,
 ) {
     fun fraction(totalItems: Int): Float = when {
         completions > 0 -> 1f

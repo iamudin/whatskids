@@ -29,5 +29,5 @@ class RoomProgressRepository(
 
     /** Topik yang sudah tidak ada di aplikasi dilewati. */
     private fun LessonProgressEntity.toDomain(): LessonProgress? =
-        CatalogId.fromKey(topicKey)?.let { LessonProgress(it, lastIndex, seenCount, completions) }
+        CatalogId.fromKey(topicKey)?.let { LessonProgress(it, lastIndex, seenCount, completions, updatedAt) }
 }
