@@ -47,9 +47,9 @@
     <string name="home_hero_title">Halo, Petualang Kecil!</string>
     <string name="home_hero_body">Hari ini kita belajar hal baru, yuk!</string>
     <string name="home_hero_start">Mulai Belajar</string>
-    <string name="home_row_sections">Mau main apa?</string>
-    <string name="home_row_topics">Pilihan untuk %1$s</string>
-    <string name="home_row_habits">Kebiasaan baik</string>
+    <string name="row_sections">Mau main apa?</string>
+    <string name="row_topics">Pilihan untuk %1$s</string>
+    <string name="row_habits">Kebiasaan baik</string>
     <string name="home_error">Ups, profil ini belum bisa dibuka.</string>
     <string name="home_choose_profile">Pilih profil</string>
 
@@ -62,9 +62,9 @@
 
     <string name="topic_colors">Warna</string>
     <string name="topic_shapes">Bentuk</string>
-    <string name="topic_sounds">Suara</string>
+    <string name="topic_sounds">Suara hewan</string>
     <string name="topic_animals">Hewan</string>
-    <string name="topic_objects">Mengenal benda</string>
+    <string name="topic_objects">Benda sekitar</string>
     <string name="topic_letters">Huruf</string>
     <string name="topic_numbers">Angka</string>
     <string name="topic_counting">Menghitung</string>
@@ -87,4 +87,20 @@
     <string name="coming_soon_not_found">Halaman ini tidak ditemukan.</string>
 
     <string name="action_back">Kembali</string>
+
+    <string name="topic_body">Anggota tubuh</string>
+    <string name="topic_vehicles">Kendaraan</string>
+    <string name="row_continue">Lanjutkan belajar</string>
+    <string name="row_more_topics">Jelajahi lagi</string>
+    <string name="learning_error">Ups, materi belum bisa dibuka.</string>
+    <string name="lesson_repeat_hint">Tekan OK untuk mendengar lagi</string>
+    <string name="lesson_repeat">Dengar lagi</string>
+    <string name="lesson_voice_missing">Suara untuk bahasa ini belum terpasang di TV</string>
+    <string name="lesson_quiz_title">Tebak, yuk!</string>
+    <string name="lesson_position">%1$d dari %2$d</string>
+    <string name="lesson_not_found">Materi ini belum bisa dibuka.</string>
+    <string name="lesson_finished_title">Hebat, %1$s!</string>
+    <string name="lesson_finished_body">Kamu sudah menyelesaikan %1$s.</string>
+    <string name="lesson_again">Main lagi</string>
+    <string name="lesson_done">Selesai</string>
 </resources>

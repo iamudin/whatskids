@@ -22,6 +22,8 @@ enum class CatalogId(val key: String, val kind: CatalogKind) {
     MATCHING("matching", CatalogKind.TOPIC),
     PUZZLE("puzzle", CatalogKind.TOPIC),
     BASIC_LANGUAGE("basic_language", CatalogKind.TOPIC),
+    BODY("body", CatalogKind.TOPIC),
+    VEHICLES("vehicles", CatalogKind.TOPIC),
 
     TIDY_TOYS("tidy_toys", CatalogKind.HABIT),
     BRUSH_TEETH("brush_teeth", CatalogKind.HABIT),
@@ -38,14 +40,22 @@ enum class CatalogId(val key: String, val kind: CatalogKind) {
     }
 }
 
-/** [plannedPhase] adalah fase pengembangan yang akan mengisi item ini dengan fitur nyata. */
+/** [plannedPhase] adalah fase yang akan mengisi item ini, atau null bila sudah bisa dimainkan. */
 data class CatalogItem(
     val id: CatalogId,
-    val plannedPhase: Int,
+    val plannedPhase: Int?,
     val ageGroups: Set<AgeGroup> = AgeGroup.entries.toSet(),
 )
 
+/** [progress] 0..1, atau null bila anak belum pernah membukanya. */
+data class CatalogCard(
+    val item: CatalogItem,
+    val progress: Float? = null,
+)
+
+enum class RowKind { SECTION, CONTINUE, TOPIC, MORE_TOPICS, HABIT }
+
 data class CatalogRow(
-    val kind: CatalogKind,
-    val items: List<CatalogItem>,
+    val kind: RowKind,
+    val cards: List<CatalogCard>,
 )

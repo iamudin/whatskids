@@ -10,12 +10,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.whatskids.tv.di.AppContainer
+import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.domain.model.CatalogItem
+import com.whatskids.tv.domain.usecase.ObserveCatalogRowsUseCase
 import com.whatskids.tv.feature.comingsoon.ComingSoonScreen
 import com.whatskids.tv.feature.comingsoon.ComingSoonViewModel
 import com.whatskids.tv.feature.comingsoon.ParentComingSoonScreen
 import com.whatskids.tv.feature.home.HomeActions
 import com.whatskids.tv.feature.home.HomeScreen
 import com.whatskids.tv.feature.home.HomeViewModel
+import com.whatskids.tv.feature.learning.LearningScreen
+import com.whatskids.tv.feature.learning.LearningViewModel
+import com.whatskids.tv.feature.lesson.LessonScreen
+import com.whatskids.tv.feature.lesson.LessonViewModel
 import com.whatskids.tv.feature.profile.AddProfileScreen
 import com.whatskids.tv.feature.profile.AddProfileViewModel
 import com.whatskids.tv.feature.profile.ProfilesScreen
@@ -38,6 +45,7 @@ fun WhatsKidsNavHost(
         openingDestinations(container, navController)
         profileDestinations(container, navController)
         homeDestinations(container, navController)
+        learningDestinations(container, navController)
     }
 }
 
@@ -84,18 +92,19 @@ private fun NavGraphBuilder.profileDestinations(container: AppContainer, navCont
 
 private fun NavGraphBuilder.homeDestinations(container: AppContainer, navController: NavHostController) {
     composable<HomeRoute> { entry ->
-        val route = entry.toRoute<HomeRoute>()
+        val profileId = entry.toRoute<HomeRoute>().profileId
         HomeScreen(
             viewModel = viewModel(
                 factory = HomeViewModel.factory(
-                    profileId = route.profileId,
+                    profileId = profileId,
                     profiles = container.profileRepository,
-                    catalog = container.catalogRepository,
+                    catalogRows = container.catalogRows(),
                     logger = container.logger,
                 ),
             ),
             actions = HomeActions(
-                onOpenItem = { id -> navController.navigateOnce(ComingSoonRoute(id.key)) },
+                onOpenItem = { item -> navController.openItem(profileId, item) },
+                onStartLearning = { navController.navigateOnce(LearningRoute(profileId)) },
                 onSwitchProfile = { navController.popBackStack(ProfilesRoute, inclusive = false) },
                 onOpenParentMode = { navController.navigateOnce(ParentRoute) },
             ),
@@ -110,15 +119,58 @@ private fun NavGraphBuilder.homeDestinations(container: AppContainer, navControl
                     logger = container.logger,
                 ),
             ),
-            onBack = { navController.popBackStack<HomeRoute>(inclusive = false) },
+            onBack = { navController.close<ComingSoonRoute>() },
         )
     }
     composable<ParentRoute> {
-        ParentComingSoonScreen(onBack = { navController.popBackStack<HomeRoute>(inclusive = false) })
+        ParentComingSoonScreen(onBack = { navController.close<ParentRoute>() })
     }
 }
+
+private fun NavGraphBuilder.learningDestinations(container: AppContainer, navController: NavHostController) {
+    composable<LearningRoute> { entry ->
+        val profileId = entry.toRoute<LearningRoute>().profileId
+        LearningScreen(
+            viewModel = viewModel(
+                factory = LearningViewModel.factory(
+                    profileId = profileId,
+                    profiles = container.profileRepository,
+                    catalogRows = container.catalogRows(),
+                    logger = container.logger,
+                ),
+            ),
+            onOpenItem = { item -> navController.openItem(profileId, item) },
+            onBack = { navController.close<LearningRoute>() },
+        )
+    }
+    composable<LessonRoute> { entry ->
+        val route = entry.toRoute<LessonRoute>()
+        LessonScreen(
+            viewModel = viewModel(
+                factory = LessonViewModel.factory(route.profileId, route.topicKey, container),
+            ),
+            onClose = { navController.close<LessonRoute>() },
+        )
+    }
+}
+
+private fun AppContainer.catalogRows() =
+    ObserveCatalogRowsUseCase(catalogRepository, lessonRepository, progressRepository)
+
+private fun NavHostController.openItem(profileId: Long, item: CatalogItem) = navigateOnce(
+    when {
+        item.id == CatalogId.LEARNING -> LearningRoute(profileId)
+        item.plannedPhase == null -> LessonRoute(profileId, item.id.key)
+        else -> ComingSoonRoute(item.id.key)
+    },
+)
 
 /** launchSingleTop: menekan OK berkali-kali tidak menumpuk layar yang sama. */
 private fun NavHostController.navigateOnce(route: Any) {
     navigate(route) { launchSingleTop = true }
+}
+
+/** Menutup layar [T] saja. Bila sudah tertutup, layar di bawahnya tidak ikut tertutup. */
+private inline fun <reified T : Any> NavHostController.close() {
+    popBackStack<T>(inclusive = true)
 }

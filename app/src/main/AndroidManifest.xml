@@ -9,6 +9,13 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <!-- Dibutuhkan sejak Android 11 supaya mesin suara (text-to-speech) TV bisa ditemukan. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- allowBackup=false: data anak tidak ikut tersalin ke cadangan cloud. -->
     <application
         android:name=".WhatsKidsApplication"

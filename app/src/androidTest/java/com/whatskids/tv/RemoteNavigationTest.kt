@@ -10,7 +10,9 @@ import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.NewChildProfile
+import com.whatskids.tv.domain.model.RowKind
 import com.whatskids.tv.feature.comingsoon.ComingSoonTestTags
+import com.whatskids.tv.feature.common.catalogCardTag
 import com.whatskids.tv.feature.home.HomeTestTags
 import com.whatskids.tv.feature.profile.AddProfileTestTags
 import com.whatskids.tv.feature.profile.ProfilesTestTags
@@ -102,8 +104,9 @@ class RemoteNavigationTest {
         remote.assertCircleNotClipped(HomeTestTags.PROFILE)
         val topics = listOf(
             CatalogId.COLORS, CatalogId.SHAPES, CatalogId.SOUNDS, CatalogId.ANIMALS, CatalogId.OBJECTS,
+            CatalogId.BODY, CatalogId.VEHICLES,
         )
-        listOf(cards(CatalogKind.SECTION), topics.map(HomeTestTags::card), cards(CatalogKind.HABIT))
+        listOf(cards(CatalogKind.SECTION), topics.map(::homeCard), cards(CatalogKind.HABIT))
             .forEachIndexed { index, row ->
                 remote.down()
                 visitWholeRow(row)
@@ -199,7 +202,9 @@ class RemoteNavigationTest {
         remote.assertFocused(AddProfileTestTags.NEXT)
     }
 
-    private fun cards(kind: CatalogKind) = CatalogId.entries.filter { it.kind == kind }.map(HomeTestTags::card)
+    private fun cards(kind: CatalogKind) = CatalogId.entries.filter { it.kind == kind }.map(::homeCard)
+
+    private fun homeCard(id: CatalogId) = catalogCardTag(RowKind.SECTION, id)
 
     private fun option(key: String) = AddProfileTestTags.option(key)
 }

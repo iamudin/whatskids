@@ -49,6 +49,34 @@ class TvRemote {
         throw AssertionError("Fokus seharusnya di salah satu $tags, tetapi ${describeFocus()}")
     }
 
+    /** Teks pada elemen [tag], setelah elemen itu tampil. */
+    fun textOf(tag: String): String {
+        if (!waitFor(By.res(tag))) fail("Elemen '$tag' tidak tampil, ${describeFocus()}")
+        return device.findObject(By.res(tag)).text
+    }
+
+    /** Menunggu salah satu [tags] tampil di layar, tidak harus fokus. */
+    fun awaitAny(vararg tags: String): String {
+        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
+        while (SystemClock.uptimeMillis() < deadline) {
+            clearAccessibilityCache()
+            tags.firstOrNull { device.hasObject(By.res(it)) }?.let { return it }
+            SystemClock.sleep(POLL_MS)
+        }
+        throw AssertionError("Tidak ada yang tampil dari ${tags.toList()}, ${describeFocus()}")
+    }
+
+    /** Menunggu [text] hilang, misalnya karena soal berganti. */
+    fun awaitGone(text: String) {
+        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
+        while (SystemClock.uptimeMillis() < deadline) {
+            clearAccessibilityCache()
+            if (!device.hasObject(By.text(text))) return
+            SystemClock.sleep(POLL_MS)
+        }
+        fail("Teks '$text' tidak kunjung hilang, ${describeFocus()}")
+    }
+
     /** Menyimpan gambar dan susunan layar untuk diperiksa di CI. */
     fun capture(name: String) = also {
         SystemClock.sleep(ANIMATION_MS)

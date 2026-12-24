@@ -23,6 +23,9 @@ echo "=== Crash dan ANR ==="
 adb logcat -d -b crash | tail -n 80
 adb logcat -d | grep -E 'ANR in' | tail -n 10
 
+echo "=== Suara di emulator ==="
+adb logcat -d -s WKSUARA:I | grep WKSUARA
+
 # Gambar dan susunan setiap layar yang disimpan oleh test.
 adb pull "/sdcard/Android/data/$PKG/files/layar" layar
 python3 scripts/ringkas-layar.py layar

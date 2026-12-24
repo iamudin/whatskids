@@ -37,7 +37,7 @@ private const val PARENT_MODE_PHASE = 8
 
 /**
  * PLACEHOLDER. Satu layar bersama untuk bagian yang belum dibangun, dan layar ini mengatakannya
- * terus terang. Diganti layar asli modul demi modul mulai Phase 3.
+ * terus terang. Diganti layar asli modul demi modul.
  */
 @Composable
 fun ComingSoonScreen(viewModel: ComingSoonViewModel, onBack: () -> Unit) {
@@ -47,13 +47,13 @@ fun ComingSoonScreen(viewModel: ComingSoonViewModel, onBack: () -> Unit) {
             ComingSoonUiState.Loading -> Unit
             ComingSoonUiState.NotFound -> WkMessage(stringResource(R.string.coming_soon_not_found))
             is ComingSoonUiState.InDevelopment -> {
-                val visuals = state.item.id.visuals()
+                val visuals = state.id.visuals()
                 ComingSoonContent(
                     title = stringResource(visuals.titleRes),
                     body = stringResource(R.string.coming_soon_body),
                     illustration = visuals.illustrationRes,
                     color = visuals.color,
-                    phase = state.item.plannedPhase,
+                    phase = state.phase,
                 )
             }
         }

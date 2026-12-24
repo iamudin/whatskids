@@ -39,6 +39,10 @@ fun CatalogId.visuals(): CardVisuals = when (this) {
         CardVisuals(R.string.topic_animals, R.drawable.ic_topic_animals, WhatsKidsColors.Sunny)
     CatalogId.OBJECTS ->
         CardVisuals(R.string.topic_objects, R.drawable.ic_topic_objects, WhatsKidsColors.Sky)
+    CatalogId.BODY ->
+        CardVisuals(R.string.topic_body, R.drawable.ic_pic_hand, WhatsKidsColors.Mint)
+    CatalogId.VEHICLES ->
+        CardVisuals(R.string.topic_vehicles, R.drawable.ic_pic_car, WhatsKidsColors.Lavender)
     CatalogId.LETTERS ->
         CardVisuals(R.string.topic_letters, R.drawable.ic_section_learning, WhatsKidsColors.Pink)
     CatalogId.NUMBERS ->

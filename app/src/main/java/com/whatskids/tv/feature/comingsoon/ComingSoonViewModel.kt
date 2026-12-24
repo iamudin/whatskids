@@ -6,7 +6,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.whatskids.tv.core.common.Logger
 import com.whatskids.tv.domain.model.CatalogId
-import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.repository.CatalogRepository
 import com.whatskids.tv.feature.common.stateInViewModel
 import kotlinx.coroutines.flow.Flow
@@ -18,7 +17,7 @@ import kotlinx.coroutines.flow.map
 sealed interface ComingSoonUiState {
     data object Loading : ComingSoonUiState
     data object NotFound : ComingSoonUiState
-    data class InDevelopment(val item: CatalogItem) : ComingSoonUiState
+    data class InDevelopment(val id: CatalogId, val phase: Int) : ComingSoonUiState
 }
 
 class ComingSoonViewModel(
@@ -37,7 +36,7 @@ class ComingSoonViewModel(
     private fun itemState(key: String, catalog: CatalogRepository): Flow<ComingSoonUiState> {
         val id = CatalogId.fromKey(key) ?: return flowOf(ComingSoonUiState.NotFound)
         return catalog.observeItem(id).map { item ->
-            if (item == null) ComingSoonUiState.NotFound else ComingSoonUiState.InDevelopment(item)
+            item?.plannedPhase?.let { ComingSoonUiState.InDevelopment(id, it) } ?: ComingSoonUiState.NotFound
         }
     }
 
