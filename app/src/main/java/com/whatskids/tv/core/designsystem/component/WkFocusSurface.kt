@@ -26,6 +26,7 @@ fun WkFocusSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
     onFocused: () -> Unit = {},
+    focusedScale: Float = WhatsKidsDimens.FocusScale,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Surface(
@@ -40,7 +41,7 @@ fun WkFocusSurface(
             pressedContainerColor = containerColor,
             pressedContentColor = contentColor,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = WhatsKidsDimens.FocusScale),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = focusedScale),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = BorderStroke(

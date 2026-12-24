@@ -1,6 +1,6 @@
 package com.whatskids.tv.domain.model
 
-enum class CatalogKind { SECTION, TOPIC, GAME, HABIT }
+enum class CatalogKind { SECTION, TOPIC, GAME, STORY, COLORING, STUDIO, HABIT }
 
 /** [key] dipakai pada rute navigasi dan test, jadi jangan diubah setelah rilis. */
 enum class CatalogId(val key: String, val kind: CatalogKind) {
@@ -31,6 +31,23 @@ enum class CatalogId(val key: String, val kind: CatalogKind) {
     MATCH_SHAPE("match_shape", CatalogKind.GAME),
     PUZZLE("puzzle", CatalogKind.GAME),
     SORT_OBJECTS("sort_objects", CatalogKind.GAME),
+    PATTERN("pattern", CatalogKind.GAME),
+
+    STORY_RABBIT("story_rabbit", CatalogKind.STORY),
+    STORY_DUCK("story_duck", CatalogKind.STORY),
+    STORY_BIRD("story_bird", CatalogKind.STORY),
+    STORY_FRIEND("story_friend", CatalogKind.STORY),
+    STORY_MOON("story_moon", CatalogKind.STORY),
+    STORY_CLEAN("story_clean", CatalogKind.STORY),
+
+    COLOR_FISH("color_fish", CatalogKind.COLORING),
+    COLOR_HOUSE("color_house", CatalogKind.COLORING),
+    COLOR_CAR("color_car", CatalogKind.COLORING),
+    COLOR_FLOWER("color_flower", CatalogKind.COLORING),
+    COLOR_BUTTERFLY("color_butterfly", CatalogKind.COLORING),
+    COLOR_ROCKET("color_rocket", CatalogKind.COLORING),
+    DRAWING("drawing", CatalogKind.STUDIO),
+    GALLERY("gallery", CatalogKind.STUDIO),
 
     TIDY_TOYS("tidy_toys", CatalogKind.HABIT),
     BRUSH_TEETH("brush_teeth", CatalogKind.HABIT),
@@ -61,7 +78,7 @@ data class CatalogCard(
     val stars: Int = 0,
 )
 
-enum class RowKind { SECTION, CONTINUE, TOPIC, MORE_TOPICS, GUESSING_GAME, MATCHING_GAME, HABIT }
+enum class RowKind { SECTION, CONTINUE, TOPIC, MORE_TOPICS, GUESSING_GAME, MATCHING_GAME, STORY, CALM_STORY, COLORING, STUDIO, HABIT }
 
 data class CatalogRow(
     val kind: RowKind,

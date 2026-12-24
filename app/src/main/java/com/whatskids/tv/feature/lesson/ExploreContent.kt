@@ -1,9 +1,6 @@
 package com.whatskids.tv.feature.lesson
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,18 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +27,8 @@ import com.whatskids.tv.core.designsystem.component.rememberInitialFocusRequeste
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
 import com.whatskids.tv.feature.choice.LessonVisualView
 import com.whatskids.tv.feature.common.ActivityFrame
+import com.whatskids.tv.feature.common.onLeftRight
+import com.whatskids.tv.feature.common.popOnChange
 import com.whatskids.tv.feature.common.visuals
 
 /**
@@ -133,30 +124,4 @@ private fun Arrow(@DrawableRes icon: Int, isActive: Boolean) {
         contentDescription = null,
         modifier = Modifier.size(48.dp).alpha(if (isActive) 1f else 0.2f),
     )
-}
-
-/** Tombol yang ditahan diabaikan, supaya kartu tidak berlarian melewati anak. */
-private fun Modifier.onLeftRight(onLeft: () -> Unit, onRight: () -> Unit): Modifier =
-    onPreviewKeyEvent { event ->
-        val action = when (event.key) {
-            Key.DirectionLeft -> onLeft
-            Key.DirectionRight -> onRight
-            else -> return@onPreviewKeyEvent false
-        }
-        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) action()
-        true
-    }
-
-/** Gambar memantul kecil setiap kali kartu berganti atau dibacakan lagi. */
-@Composable
-private fun Modifier.popOnChange(vararg keys: Any): Modifier {
-    val scale = remember { Animatable(1f) }
-    LaunchedEffect(*keys) {
-        scale.snapTo(0.8f)
-        scale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow))
-    }
-    return graphicsLayer {
-        scaleX = scale.value
-        scaleY = scale.value
-    }
 }

@@ -2,8 +2,10 @@ package com.whatskids.tv.domain
 
 import com.whatskids.tv.data.repository.LocalCatalogRepository
 import com.whatskids.tv.data.repository.LocalLessonRepository
+import com.whatskids.tv.data.repository.LocalStoryRepository
 import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.CatalogRow
 import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.domain.model.RowKind
@@ -70,9 +72,21 @@ class ObserveCatalogRowsUseCaseTest {
         assertEquals(3, puzzle.stars)
     }
 
+    @Test
+    fun everySectionThatClaimsToBeReadyHasCards() = runTest {
+        val ready = LocalCatalogRepository().observeItems().first()
+            .filter { it.id.kind == CatalogKind.SECTION && it.plannedPhase == null }
+
+        ready.forEach { section ->
+            val rows = useCase().section(section.id, young).first()
+            assertTrue("${section.id} kosong", rows.isNotEmpty())
+        }
+    }
+
     private fun useCase(vararg progress: LessonProgress) = ObserveCatalogRowsUseCase(
         LocalCatalogRepository(),
         LocalLessonRepository(),
+        LocalStoryRepository(),
         FakeProgressRepository(progress.toList()),
     )
 

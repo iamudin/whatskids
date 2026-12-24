@@ -29,6 +29,17 @@ data class LessonRoute(val profileId: Long, val topicKey: String)
 @Serializable
 data class GameRoute(val profileId: Long, val gameKey: String)
 
+/** [storyKey] berisi CatalogId.key. */
+@Serializable
+data class StoryRoute(val profileId: Long, val storyKey: String)
+
+/** Lembar baru dari [templateKey], atau karya lama bila [artworkId] bukan 0. */
+@Serializable
+data class ArtworkRoute(val profileId: Long, val templateKey: String, val artworkId: Long = 0)
+
+@Serializable
+data class GalleryRoute(val profileId: Long)
+
 /** [itemKey] berisi CatalogId.key. */
 @Serializable
 data class ComingSoonRoute(val itemKey: String)

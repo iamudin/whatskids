@@ -27,6 +27,9 @@ sealed interface LessonVisual {
     /** Beberapa gambar yang mewakili satu kelompok. */
     data class Group(val pictures: List<PictureId>) : LessonVisual
 
+    /** Pola yang harus dilanjutkan: [shown] diikuti satu kotak tanda tanya. */
+    data class Sequence(val shown: List<PictureId>) : LessonVisual
+
     data class ColorBlob(val argb: Long) : LessonVisual
 }
 
