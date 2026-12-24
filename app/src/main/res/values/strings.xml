@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">WhatsKids</string>
+    <string name="app_tagline" translatable="false">Learn, Play, Grow!</string>
+
+    <string name="bimo_description">Bimo si beruang kecil</string>
+
+    <string name="home_greeting">Halo, Petualang Kecil!</string>
+    <string name="home_subtitle">Hari ini kita mau main apa?</string>
+    <string name="home_empty">Belum ada kegiatan. Coba lagi nanti, ya!</string>
+    <string name="home_error">Ups, ada yang belum siap. Coba buka lagi, ya!</string>
+
+    <string name="section_learning">Belajar</string>
+    <string name="section_games">Bermain</string>
+    <string name="section_cinema">Video</string>
+    <string name="section_stories">Dongeng</string>
+    <string name="section_creative">Kreasi</string>
+    <string name="section_activities">Aktivitas</string>
+
+    <string name="section_in_progress">Bimo sedang menyiapkan bagian ini.</string>
+    <string name="section_planned_phase">Hadir di Phase %1$d</string>
+    <string name="section_not_found">Halaman ini tidak ditemukan.</string>
+    <string name="action_back_home">Kembali</string>
+</resources>

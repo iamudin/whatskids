@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hanya warna yang dibutuhkan sebelum Compose aktif. Palet lengkap ada di Color.kt. -->
+    <color name="window_background">#EAF5FF</color>
+    <color name="launcher_background">#FFC83D</color>
+</resources>

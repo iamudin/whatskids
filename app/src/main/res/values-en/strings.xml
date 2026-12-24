@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bimo_description">Bimo the little bear</string>
+
+    <string name="home_greeting">Hello, Little Explorer!</string>
+    <string name="home_subtitle">What shall we play today?</string>
+    <string name="home_empty">Nothing here yet. Please try again later!</string>
+    <string name="home_error">Oops, something is not ready. Please reopen the app!</string>
+
+    <string name="section_learning">Learn</string>
+    <string name="section_games">Play</string>
+    <string name="section_cinema">Videos</string>
+    <string name="section_stories">Stories</string>
+    <string name="section_creative">Create</string>
+    <string name="section_activities">Move</string>
+
+    <string name="section_in_progress">Bimo is getting this part ready.</string>
+    <string name="section_planned_phase">Coming in Phase %1$d</string>
+    <string name="section_not_found">This page could not be found.</string>
+    <string name="action_back_home">Go back</string>
+</resources>

@@ -1,0 +1,14 @@
+.gradle/
+.kotlin/
+.idea/
+*.iml
+build/
+local.properties
+captures/
+.DS_Store
+
+# Rahasia: jangan pernah di-commit
+*.jks
+*.keystore
+keystore.properties
+google-services.json
