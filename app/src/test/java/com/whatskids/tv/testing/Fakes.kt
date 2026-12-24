@@ -11,23 +11,32 @@ import com.whatskids.tv.core.media.VideoPlayer
 import com.whatskids.tv.data.repository.LocalCatalogRepository
 import com.whatskids.tv.data.repository.LocalLessonRepository
 import com.whatskids.tv.data.repository.LocalStoryRepository
+import com.whatskids.tv.domain.model.AccountProblem
+import com.whatskids.tv.domain.model.AccountResult
 import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.Artwork
 import com.whatskids.tv.domain.model.Avatar
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.ChildProfile
+import com.whatskids.tv.domain.model.ChildSettings
+import com.whatskids.tv.domain.model.DailyUsage
 import com.whatskids.tv.domain.model.HabitCheck
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.domain.model.NEW_ARTWORK_ID
 import com.whatskids.tv.domain.model.NewChildProfile
+import com.whatskids.tv.domain.model.ParentAccount
 import com.whatskids.tv.domain.model.Video
 import com.whatskids.tv.domain.model.VideoProgress
+import com.whatskids.tv.domain.repository.AccountRepository
+import com.whatskids.tv.domain.repository.AppSettings
 import com.whatskids.tv.domain.repository.ArtworkRepository
 import com.whatskids.tv.domain.repository.CatalogRepository
+import com.whatskids.tv.domain.repository.ChildSettingsRepository
 import com.whatskids.tv.domain.repository.HabitRepository
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
+import com.whatskids.tv.domain.repository.UsageRepository
 import com.whatskids.tv.domain.repository.VideoHistoryRepository
 import com.whatskids.tv.domain.usecase.CatalogSources
 import java.io.IOException
@@ -69,6 +78,10 @@ class FakeProfileRepository(initial: List<ChildProfile> = emptyList()) : Profile
         val child = ChildProfile(id, profile.nickname, profile.avatar, profile.ageGroup, profile.language)
         profiles.update { it + child }
         return id
+    }
+
+    override suspend fun updateProfile(profile: ChildProfile) = profiles.update { list ->
+        list.map { if (it.id == profile.id) profile else it }
     }
 
     override suspend fun deleteProfile(id: Long) = profiles.update { list -> list.filter { it.id != id } }
@@ -159,6 +172,71 @@ class FakeHabitRepository(initial: List<HabitCheck> = emptyList()) : HabitReposi
     }
 }
 
+class FakeChildSettingsRepository(initial: ChildSettings = ChildSettings()) : ChildSettingsRepository {
+
+    private val settings = MutableStateFlow(initial)
+    val saved: ChildSettings get() = settings.value
+
+    override fun observeSettings(profileId: Long): Flow<ChildSettings> = settings
+    override suspend fun setDailyLimit(profileId: Long, minutes: Int?) =
+        settings.update { it.copy(dailyLimitMinutes = minutes) }
+
+    override suspend fun setHiddenSections(profileId: Long, sections: Set<CatalogId>) =
+        settings.update { it.copy(hiddenSections = sections) }
+}
+
+class FakeUsageRepository(initial: List<DailyUsage> = emptyList()) : UsageRepository {
+
+    private val days = MutableStateFlow(initial)
+    var today = FakeHabitRepository.TODAY
+    val saved: List<DailyUsage> get() = days.value
+
+    override fun observeUsage(profileId: Long): Flow<List<DailyUsage>> = days
+    override suspend fun addSeconds(profileId: Long, seconds: Int) = change { it.copy(seconds = it.seconds + seconds) }
+    override suspend fun addBonus(profileId: Long, seconds: Int) =
+        change { it.copy(bonusSeconds = it.bonusSeconds + seconds) }
+
+    override fun today(): Long = today
+
+    private fun change(edit: (DailyUsage) -> DailyUsage) = days.update { list ->
+        val old = list.find { it.epochDay == today } ?: DailyUsage(today, 0)
+        listOf(edit(old)) + (list - old)
+    }
+}
+
+class FakeAppSettings : AppSettings {
+    override val interfaceLanguage = MutableStateFlow(LearningLanguage.INDONESIAN)
+    override val mayDownloadVideos = MutableStateFlow(false)
+    override fun setInterfaceLanguage(language: LearningLanguage) {
+        interfaceLanguage.value = language
+    }
+
+    override fun setMayDownloadVideos(isAllowed: Boolean) {
+        mayDownloadVideos.value = isAllowed
+    }
+}
+
+/** Menerima [password] saja. */
+class FakeAccountRepository(private val password: String = "benar") : AccountRepository {
+    override val isAvailable = true
+    override val account = MutableStateFlow<ParentAccount?>(null)
+
+    override suspend fun register(email: String, password: String) = signIn(email, password)
+    override suspend fun signIn(email: String, password: String) =
+        confirmPassword(password).also { if (it == AccountResult.Success) account.value = ParentAccount("1", email) }
+
+    override suspend fun sendPasswordReset(email: String) = AccountResult.Success
+    override suspend fun confirmPassword(password: String) =
+        if (password == this.password) AccountResult.Success else AccountResult.Failed(AccountProblem.WRONG_CREDENTIALS)
+
+    override fun signOut() {
+        account.value = null
+    }
+
+    override suspend fun deleteAccount(password: String) =
+        confirmPassword(password).also { if (it == AccountResult.Success) account.value = null }
+}
+
 class FakeVideoPlayer : VideoPlayer {
     override val state = MutableStateFlow(PlaybackState())
     var startPositionMs = -1L
@@ -192,6 +270,7 @@ fun catalogSources(
     progress: List<LessonProgress> = emptyList(),
     videos: List<VideoProgress> = emptyList(),
     habits: List<HabitCheck> = emptyList(),
+    settings: ChildSettings = ChildSettings(),
 ) = CatalogSources(
     catalog = catalog,
     lessons = LocalLessonRepository(),
@@ -199,6 +278,7 @@ fun catalogSources(
     progress = FakeProgressRepository(progress),
     videos = FakeVideoHistoryRepository(videos),
     habits = FakeHabitRepository(habits),
+    settings = FakeChildSettingsRepository(settings),
 )
 
 class RecordingNarrator : Narrator {

@@ -5,8 +5,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.whatskids.tv.core.common.Logger
+import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogRow
 import com.whatskids.tv.domain.model.ChildProfile
+import com.whatskids.tv.domain.model.RowKind
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.usecase.ObserveCatalogRowsUseCase
 import com.whatskids.tv.feature.common.stateInViewModel
@@ -21,7 +23,11 @@ import kotlinx.coroutines.flow.map
 sealed interface HomeUiState {
     data object Loading : HomeUiState
     data object Error : HomeUiState
-    data class Ready(val profile: ChildProfile, val rows: List<CatalogRow>) : HomeUiState
+    data class Ready(val profile: ChildProfile, val rows: List<CatalogRow>) : HomeUiState {
+        /** Tidak pernah kosong: Parent Mode selalu menyisakan satu bagian. */
+        val sections: List<CatalogId>
+            get() = rows.first { it.kind == RowKind.SECTION }.cards.map { it.item.id }
+    }
 }
 
 class HomeViewModel(

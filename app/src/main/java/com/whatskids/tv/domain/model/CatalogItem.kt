@@ -1,6 +1,20 @@
 package com.whatskids.tv.domain.model
 
-enum class CatalogKind { SECTION, TOPIC, GAME, STORY, COLORING, STUDIO, VIDEO, MOVE, HABIT }
+enum class CatalogKind {
+    SECTION, TOPIC, GAME, STORY, COLORING, STUDIO, VIDEO, MOVE, HABIT;
+
+    /** Bagian menu utama tempat isi jenis ini berada, atau null untuk bagian itu sendiri. */
+    val section: CatalogId?
+        get() = when (this) {
+            SECTION -> null
+            TOPIC -> CatalogId.LEARNING
+            GAME -> CatalogId.GAMES
+            STORY -> CatalogId.STORIES
+            COLORING, STUDIO -> CatalogId.CREATIVE
+            VIDEO -> CatalogId.CINEMA
+            MOVE, HABIT -> CatalogId.ACTIVITIES
+        }
+}
 
 /**
  * Id sebuah isi katalog. Isi bawaan terdaftar di bawah; video dari katalog cloud dibuat lewat
@@ -112,6 +126,7 @@ data class CatalogCard(
     val progress: Float? = null,
     val stars: Int = 0,
     val isDoneToday: Boolean = false,
+    val lastPlayedAt: Long? = null,
 )
 
 enum class RowKind {

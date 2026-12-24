@@ -23,5 +23,14 @@ class RoomProfileRepository(
 
     override suspend fun addProfile(profile: NewChildProfile): Long = dao.insert(profile.toEntity(now()))
 
+    override suspend fun updateProfile(profile: ChildProfile) = dao.update(
+        id = profile.id,
+        nickname = profile.nickname,
+        avatarKey = profile.avatar.key,
+        ageGroupKey = profile.ageGroup.key,
+        languageKey = profile.language.key,
+        updatedAt = now(),
+    )
+
     override suspend fun deleteProfile(id: Long) = dao.delete(id)
 }

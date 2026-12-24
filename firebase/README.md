@@ -21,7 +21,7 @@ untuk dua hal: menyamakan profil dan kemajuan anak antar TV, dan menambah video 
 
    Aturan Storage membaca Firestore. Bila diminta izin untuk itu, setujui.
 
-8. Build ulang aplikasi. Kotak masuk akun orang tua ada di Parent Mode.
+8. Build ulang aplikasi. Orang tua bisa masuk lewat Area orang tua > Akun.
 
 Jangan memakai mode *test* untuk Firestore atau Storage: mode itu membuka semua data ke publik.
 
@@ -53,7 +53,8 @@ custom claim `admin: true` yang dipasang lewat Admin SDK di server. Kunci admin 
 ## Data yang disalin
 
 Hanya setelah orang tua masuk akun: nama panggilan, avatar, kelompok usia, bahasa belajar, kemajuan pelajaran,
-riwayat dan kesukaan video, serta kebiasaan harian. Gambar buatan anak tetap di TV.
+riwayat dan kesukaan video, serta kebiasaan harian. Gambar buatan anak, waktu main,
+batas waktu, dan pilihan isi tetap di TV.
 
 | Kejadian | Hasil |
 |---|---|

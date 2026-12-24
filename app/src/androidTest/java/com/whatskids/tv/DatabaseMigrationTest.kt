@@ -9,6 +9,7 @@ import com.whatskids.tv.data.repository.RoomArtworkRepository
 import com.whatskids.tv.data.repository.RoomHabitRepository
 import com.whatskids.tv.data.repository.RoomProfileRepository
 import com.whatskids.tv.data.repository.RoomProgressRepository
+import com.whatskids.tv.data.repository.RoomUsageRepository
 import com.whatskids.tv.data.repository.RoomVideoHistoryRepository
 import com.whatskids.tv.domain.model.Artwork
 import com.whatskids.tv.domain.model.CatalogId
@@ -38,7 +39,7 @@ class DatabaseMigrationTest {
                     "VALUES (3, 'Budi', 'fox', '4-5', 'id')",
             )
         }
-        helper.runMigrationsAndValidate(TEST_DATABASE, 5, true).close()
+        helper.runMigrationsAndValidate(TEST_DATABASE, 6, true).close()
 
         val database = Room
             .databaseBuilder(instrumentation.targetContext, WhatsKidsDatabase::class.java, TEST_DATABASE)
@@ -70,6 +71,8 @@ class DatabaseMigrationTest {
 
             // Data lama dianggap belum tersalin ke akun orang tua.
             assertEquals(true, database.syncDao().lessons(profile.id).single().isUnsent)
+            RoomUsageRepository(database.parentalControlsDao()).addSeconds(profile.id, 90)
+            assertEquals(90, RoomUsageRepository(database.parentalControlsDao()).observeUsage(profile.id).first().single().seconds)
             assertEquals("", database.syncDao().profiles().single().accountUid)
 
             assertEquals("rb....", artworks.observeArtworks(profile.id).first().single().cells)

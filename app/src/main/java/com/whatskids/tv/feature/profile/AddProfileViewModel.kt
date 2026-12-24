@@ -8,11 +8,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.whatskids.tv.core.common.Logger
 import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.Avatar
+import com.whatskids.tv.domain.model.ChildProfile
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.NewChildProfile
 import com.whatskids.tv.domain.model.ProfileRules
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.usecase.CreateProfileUseCase
+import com.whatskids.tv.domain.usecase.UpdateProfileUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,12 +22,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Formulir untuk anak baru, atau untuk mengubah [existing]. */
 class AddProfileViewModel(
-    private val createProfile: CreateProfileUseCase,
+    private val profiles: ProfileRepository,
     private val logger: Logger,
+    private val existing: ChildProfile? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AddProfileUiState())
+    private val _uiState = MutableStateFlow(
+        AddProfileUiState(
+            nickname = existing?.nickname.orEmpty(),
+            avatar = existing?.avatar,
+            ageGroup = existing?.ageGroup,
+            language = existing?.language,
+        ),
+    )
     val uiState: StateFlow<AddProfileUiState> = _uiState.asStateFlow()
 
     /** Huruf pertama setiap kata otomatis besar. */
@@ -78,7 +89,12 @@ class AddProfileViewModel(
 
     private suspend fun save(profile: NewChildProfile) {
         try {
-            val id = createProfile(profile)
+            val id = if (existing == null) {
+                CreateProfileUseCase(profiles)(profile)
+            } else {
+                UpdateProfileUseCase(profiles)(existing.id, profile)
+                existing.id
+            }
             _uiState.update { it.copy(isSaving = false, savedProfileId = id) }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -89,7 +105,11 @@ class AddProfileViewModel(
     }
 
     companion object {
-        fun factory(profiles: ProfileRepository, logger: Logger): ViewModelProvider.Factory =
-            viewModelFactory { initializer { AddProfileViewModel(CreateProfileUseCase(profiles), logger) } }
+        fun factory(
+            profiles: ProfileRepository,
+            logger: Logger,
+            existing: ChildProfile? = null,
+        ): ViewModelProvider.Factory =
+            viewModelFactory { initializer { AddProfileViewModel(profiles, logger, existing) } }
     }
 }

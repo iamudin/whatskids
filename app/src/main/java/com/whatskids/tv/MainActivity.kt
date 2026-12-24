@@ -13,15 +13,14 @@ class MainActivity : ComponentActivity() {
 
     private val container by lazy { (application as WhatsKidsApplication).container }
 
-    /**
-     * Antarmuka selalu berbahasa Indonesia, apa pun bahasa perangkatnya.
-     * Pilihan bahasa antarmuka menyusul di Parent Mode (Phase 8).
-     */
+    /** Bahasa antarmuka dipilih di Parent Mode, bukan mengikuti bahasa perangkat. */
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
+        val app = newBase.applicationContext as WhatsKidsApplication
+        val language = app.container.appSettings.interfaceLanguage.value.key
         val override = Configuration().apply {
             fontScale = 0f // 0 berarti tetap mengikuti ukuran huruf perangkat
-            setLocale(Locale.forLanguageTag(DEFAULT_LANGUAGE_TAG))
+            setLocale(Locale.forLanguageTag(language))
         }
         applyOverrideConfiguration(override)
     }
@@ -44,9 +43,5 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         container.sync?.request()
         super.onStop()
-    }
-
-    private companion object {
-        const val DEFAULT_LANGUAGE_TAG = "id"
     }
 }

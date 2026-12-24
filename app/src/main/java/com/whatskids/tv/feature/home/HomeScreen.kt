@@ -12,13 +12,14 @@ import com.whatskids.tv.core.designsystem.component.WkMessageWithAction
 import com.whatskids.tv.core.designsystem.component.WkScreen
 import com.whatskids.tv.core.designsystem.component.rememberFocusMemory
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
+import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.feature.common.CatalogRows
 
 /** Semua jalan keluar dari Home. */
 data class HomeActions(
     val onOpenItem: (CatalogItem) -> Unit,
-    val onStartLearning: () -> Unit,
+    val onOpenSection: (CatalogId) -> Unit,
     val onSwitchProfile: () -> Unit,
     val onOpenParentMode: () -> Unit,
 )
@@ -55,7 +56,9 @@ private fun HomeContent(state: HomeUiState.Ready, actions: HomeActions) {
             HomeHeader(state.profile, focus, actions, horizontalSafeArea)
         }
         item(key = "hero") {
-            HeroBanner(focus = focus, onStart = actions.onStartLearning, modifier = horizontalSafeArea)
+            // Bila Belajar disembunyikan orang tua, tombol utama membuka bagian pertama yang tersisa.
+            val section = state.sections.find { it == CatalogId.LEARNING } ?: state.sections.first()
+            HeroBanner(section, focus, { actions.onOpenSection(section) }, horizontalSafeArea)
         }
     }
 }

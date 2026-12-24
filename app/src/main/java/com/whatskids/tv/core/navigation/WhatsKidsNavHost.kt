@@ -1,12 +1,16 @@
 package com.whatskids.tv.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.whatskids.tv.di.AppContainer
@@ -15,13 +19,13 @@ import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.usecase.CatalogSources
 import com.whatskids.tv.domain.usecase.ObserveCatalogRowsUseCase
+import com.whatskids.tv.domain.usecase.ObserveTimeLeftUseCase
 import com.whatskids.tv.feature.activities.MoveScreen
 import com.whatskids.tv.feature.activities.MoveViewModel
 import com.whatskids.tv.feature.browse.BrowseScreen
 import com.whatskids.tv.feature.browse.BrowseViewModel
 import com.whatskids.tv.feature.cinema.VideoScreen
 import com.whatskids.tv.feature.cinema.VideoViewModel
-import com.whatskids.tv.feature.comingsoon.ParentComingSoonScreen
 import com.whatskids.tv.feature.creative.ArtworkScreen
 import com.whatskids.tv.feature.creative.ArtworkSource
 import com.whatskids.tv.feature.creative.ArtworkViewModel
@@ -34,10 +38,19 @@ import com.whatskids.tv.feature.home.HomeScreen
 import com.whatskids.tv.feature.home.HomeViewModel
 import com.whatskids.tv.feature.lesson.LessonScreen
 import com.whatskids.tv.feature.lesson.LessonViewModel
+import com.whatskids.tv.feature.parental.ParentGate
+import com.whatskids.tv.feature.parental.ParentScreen
+import com.whatskids.tv.feature.parental.ParentViewModel
+import com.whatskids.tv.feature.parental.PinViewModel
+import com.whatskids.tv.feature.parental.ProfileFormSource
 import com.whatskids.tv.feature.profile.AddProfileScreen
 import com.whatskids.tv.feature.profile.AddProfileViewModel
 import com.whatskids.tv.feature.profile.ProfilesScreen
 import com.whatskids.tv.feature.profile.ProfilesViewModel
+import com.whatskids.tv.feature.screentime.ScreenTimeHost
+import com.whatskids.tv.feature.screentime.ScreenTimeMonitor
+import com.whatskids.tv.feature.screentime.TimeUpScreen
+import com.whatskids.tv.feature.screentime.TimeUpViewModel
 import com.whatskids.tv.feature.splash.SplashScreen
 import com.whatskids.tv.feature.splash.SplashViewModel
 import com.whatskids.tv.feature.stories.StoryScreen
@@ -50,19 +63,35 @@ fun WhatsKidsNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = SplashRoute,
-        modifier = modifier,
+    val entry by navController.currentBackStackEntryAsState()
+    val timeLeft = remember(container) {
+        ObserveTimeLeftUseCase(container.childSettingsRepository, container.usageRepository)
+    }
+    ScreenTimeHost(
+        profileId = entry?.playingProfileId(),
+        monitor = remember(container) { ScreenTimeMonitor(container.usageRepository, timeLeft, container.logger) },
+        // Menutup semua layar anak itu; posisi terakhir tersimpan oleh setiap layar.
+        onTimeUp = { id -> navController.navigate(TimeUpRoute(id)) { popUpTo<ProfilesRoute>() } },
     ) {
-        openingDestinations(container, navController)
-        profileDestinations(container, navController)
-        homeDestinations(container, navController)
-        activityDestinations(container, navController)
-        storyAndArtDestinations(container, navController)
-        videoAndMoveDestinations(container, navController)
+        NavHost(
+            navController = navController,
+            startDestination = SplashRoute,
+            modifier = modifier,
+        ) {
+            openingDestinations(container, navController)
+            profileDestinations(container, navController)
+            homeDestinations(container, navController)
+            parentDestinations(container, navController, timeLeft)
+            activityDestinations(container, navController)
+            storyAndArtDestinations(container, navController)
+            videoAndMoveDestinations(container, navController)
+        }
     }
 }
+
+/** Semua layar bermain membawa argumen bernama profileId; layar orang tua sengaja tidak. */
+private fun NavBackStackEntry.playingProfileId(): Long? =
+    arguments?.takeIf { it.containsKey("profileId") }?.getLong("profileId")
 
 private fun NavGraphBuilder.openingDestinations(container: AppContainer, navController: NavHostController) {
     composable<SplashRoute> {
@@ -92,16 +121,22 @@ private fun NavGraphBuilder.profileDestinations(container: AppContainer, navCont
         )
     }
     composable<AddProfileRoute> {
-        AddProfileScreen(
-            viewModel = viewModel(
-                factory = AddProfileViewModel.factory(container.profileRepository, container.logger),
-            ),
-            onSaved = { id ->
-                // Pemilihan profil selalu berada di bawah Home, sehingga Back dari Home ke sana.
-                navController.navigate(ProfilesRoute) { popUpTo(navController.graph.id) { inclusive = true } }
-                navController.navigate(HomeRoute(id))
-            },
-        )
+        // Sebelum orang tua membuat PIN, menambah profil tetap bebas supaya penggunaan pertama mudah.
+        ParentGate(
+            viewModel = viewModel(factory = PinViewModel.factory(container, isPinRequired = false)),
+            onBack = { navController.close<AddProfileRoute>() },
+        ) {
+            AddProfileScreen(
+                viewModel = viewModel(
+                    factory = AddProfileViewModel.factory(container.profileRepository, container.logger),
+                ),
+                onSaved = { id ->
+                    // Pemilihan profil selalu berada di bawah Home, sehingga Back dari Home ke sana.
+                    navController.navigate(ProfilesRoute) { popUpTo(navController.graph.id) { inclusive = true } }
+                    navController.navigate(HomeRoute(id))
+                },
+            )
+        }
     }
 }
 
@@ -119,14 +154,43 @@ private fun NavGraphBuilder.homeDestinations(container: AppContainer, navControl
             ),
             actions = HomeActions(
                 onOpenItem = { item -> navController.openItem(profileId, item) },
-                onStartLearning = { navController.navigateOnce(BrowseRoute(profileId, CatalogId.LEARNING.key)) },
+                onOpenSection = { navController.navigateOnce(BrowseRoute(profileId, it.key)) },
                 onSwitchProfile = { navController.popBackStack(ProfilesRoute, inclusive = false) },
-                onOpenParentMode = { navController.navigateOnce(ParentRoute) },
+                onOpenParentMode = { navController.navigateOnce(ParentRoute(profileId)) },
             ),
         )
     }
-    composable<ParentRoute> {
-        ParentComingSoonScreen(onBack = { navController.close<ParentRoute>() })
+}
+
+private fun NavGraphBuilder.parentDestinations(
+    container: AppContainer,
+    navController: NavHostController,
+    timeLeft: ObserveTimeLeftUseCase,
+) {
+    composable<ParentRoute> { entry ->
+        val pin: PinViewModel = viewModel(factory = PinViewModel.factory(container, isPinRequired = true))
+        ParentGate(viewModel = pin, onBack = { navController.close<ParentRoute>() }) {
+            ParentScreen(
+                viewModel = viewModel(
+                    factory = ParentViewModel.factory(
+                        container = container,
+                        catalog = container.catalogRows(),
+                        initialChildId = entry.toRoute<ParentRoute>().childId,
+                    ),
+                ),
+                profileForm = ProfileFormSource(container.profileRepository, container.logger),
+                onChangePin = pin::onChangePin,
+            )
+        }
+    }
+    composable<TimeUpRoute> { entry ->
+        val childId = entry.toRoute<TimeUpRoute>().childId
+        TimeUpScreen(
+            viewModel = viewModel(factory = TimeUpViewModel.factory(childId, timeLeft)),
+            onPlayAgain = { navController.navigate(HomeRoute(childId)) { popUpTo<ProfilesRoute>() } },
+            onSwitchProfile = { navController.popBackStack(ProfilesRoute, inclusive = false) },
+            onOpenParentMode = { navController.navigateOnce(ParentRoute(childId)) },
+        )
     }
 }
 
@@ -218,6 +282,7 @@ private fun AppContainer.catalogRows() = ObserveCatalogRowsUseCase(
         progress = progressRepository,
         videos = videoHistoryRepository,
         habits = habitRepository,
+        settings = childSettingsRepository,
     ),
 )
 
