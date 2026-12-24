@@ -1,6 +1,6 @@
 package com.whatskids.tv.domain.model
 
-enum class CatalogKind { SECTION, TOPIC, HABIT }
+enum class CatalogKind { SECTION, TOPIC, GAME, HABIT }
 
 /** [key] dipakai pada rute navigasi dan test, jadi jangan diubah setelah rilis. */
 enum class CatalogId(val key: String, val kind: CatalogKind) {
@@ -19,11 +19,18 @@ enum class CatalogId(val key: String, val kind: CatalogKind) {
     LETTERS("letters", CatalogKind.TOPIC),
     NUMBERS("numbers", CatalogKind.TOPIC),
     COUNTING("counting", CatalogKind.TOPIC),
-    MATCHING("matching", CatalogKind.TOPIC),
-    PUZZLE("puzzle", CatalogKind.TOPIC),
     BASIC_LANGUAGE("basic_language", CatalogKind.TOPIC),
     BODY("body", CatalogKind.TOPIC),
     VEHICLES("vehicles", CatalogKind.TOPIC),
+
+    GUESS_PICTURE("guess_picture", CatalogKind.GAME),
+    GUESS_SOUND("guess_sound", CatalogKind.GAME),
+    PICK_PICTURE("pick_picture", CatalogKind.GAME),
+    COUNT_OBJECTS("count_objects", CatalogKind.GAME),
+    MATCH_COLOR("match_color", CatalogKind.GAME),
+    MATCH_SHAPE("match_shape", CatalogKind.GAME),
+    PUZZLE("puzzle", CatalogKind.GAME),
+    SORT_OBJECTS("sort_objects", CatalogKind.GAME),
 
     TIDY_TOYS("tidy_toys", CatalogKind.HABIT),
     BRUSH_TEETH("brush_teeth", CatalogKind.HABIT),
@@ -47,13 +54,14 @@ data class CatalogItem(
     val ageGroups: Set<AgeGroup> = AgeGroup.entries.toSet(),
 )
 
-/** [progress] 0..1, atau null bila anak belum pernah membukanya. */
+/** [progress] 0..1 atau null bila belum pernah dibuka. [stars] adalah berapa kali diselesaikan. */
 data class CatalogCard(
     val item: CatalogItem,
     val progress: Float? = null,
+    val stars: Int = 0,
 )
 
-enum class RowKind { SECTION, CONTINUE, TOPIC, MORE_TOPICS, HABIT }
+enum class RowKind { SECTION, CONTINUE, TOPIC, MORE_TOPICS, GUESSING_GAME, MATCHING_GAME, HABIT }
 
 data class CatalogRow(
     val kind: RowKind,

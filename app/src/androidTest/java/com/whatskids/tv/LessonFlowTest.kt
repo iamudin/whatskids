@@ -11,6 +11,8 @@ import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.LessonItem
 import com.whatskids.tv.domain.model.NewChildProfile
 import com.whatskids.tv.domain.model.RowKind
+import com.whatskids.tv.feature.choice.ChoiceTestTags
+import com.whatskids.tv.feature.common.ActivityTestTags
 import com.whatskids.tv.feature.common.catalogCardTag
 import com.whatskids.tv.feature.home.HomeTestTags
 import com.whatskids.tv.feature.lesson.LessonTestTags
@@ -52,7 +54,7 @@ class LessonFlowTest {
         items.drop(1).forEach { remote.right().assertText(it.title.id) }
         remote.right()
         answerQuiz(items, captureAs = "12-kuis")
-        remote.assertFocused(LessonTestTags.DONE).assertText("Hebat, Budi!").capture("13-selesai")
+        remote.assertFocused(ActivityTestTags.DONE).assertText("Hebat, Budi!").capture("13-selesai")
 
         remote.ok().assertFocused(colors)
         remote.back().assertFocused(HomeTestTags.START)
@@ -88,24 +90,24 @@ class LessonFlowTest {
         remote.ok()
         val items = lessonItems(CatalogId.COUNTING)
         items.forEach { remote.assertText(it.title.id).right() }
-        remote.awaitAny(LessonTestTags.PROMPT)
+        remote.awaitAny(ChoiceTestTags.PROMPT)
         remote.capture("17-kuis-menghitung")
 
         // Tombol dengar lagi bisa dicapai dari pilihan jawaban, lalu kembali lagi.
-        val options = items.map { LessonTestTags.option(it.id) }
+        val options = items.map { ChoiceTestTags.option(it.id) }
         remote.awaitFocusIn(options)
-        remote.up().assertFocused(LessonTestTags.REPEAT).ok()
+        remote.up().assertFocused(ChoiceTestTags.REPEAT).ok()
         remote.down().awaitFocusIn(options)
     }
 
     /** Mencari jawaban lewat teks pertanyaan, sama seperti anak yang mendengarkannya. */
     private fun answerQuiz(items: List<LessonItem>, captureAs: String) {
-        val options = items.map { LessonTestTags.option(it.id) }
+        val options = items.map { ChoiceTestTags.option(it.id) }
         var answered = 0
-        while (remote.awaitAny(LessonTestTags.PROMPT, LessonTestTags.DONE) == LessonTestTags.PROMPT) {
-            val prompt = remote.textOf(LessonTestTags.PROMPT)
+        while (remote.awaitAny(ChoiceTestTags.PROMPT, ActivityTestTags.DONE) == ChoiceTestTags.PROMPT) {
+            val prompt = remote.textOf(ChoiceTestTags.PROMPT)
             if (answered++ == 0) remote.capture(captureAs)
-            val answer = LessonTestTags.option(items.single { it.prompt.id == prompt }.id)
+            val answer = ChoiceTestTags.option(items.single { it.prompt.id == prompt }.id)
             if (remote.awaitFocusIn(options) != answer) {
                 // Jawaban pertama sengaja keliru: soal harus tetap terbuka.
                 remote.ok().assertText("Coba lagi, ya!")

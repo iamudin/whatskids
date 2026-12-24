@@ -1,4 +1,4 @@
-package com.whatskids.tv.feature.lesson
+package com.whatskids.tv.feature.choice
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -29,17 +29,19 @@ import com.whatskids.tv.core.designsystem.component.WkFocusSurface
 import com.whatskids.tv.core.designsystem.component.rememberInitialFocusRequester
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsColors
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
-import com.whatskids.tv.domain.model.LessonItem
+import com.whatskids.tv.domain.model.ChoiceOption
+import com.whatskids.tv.feature.common.ActivityFrame
 
 @Composable
-internal fun QuizContent(
-    state: LessonUiState.Quiz,
+internal fun ChoiceContent(
+    title: String,
+    state: ChoiceUiState,
     isVoiceMissing: Boolean,
     onAnswer: (String) -> Unit,
     onRepeat: () -> Unit,
 ) {
-    LessonFrame(
-        title = stringResource(R.string.lesson_quiz_title),
+    ActivityFrame(
+        title = title,
         position = stringResource(R.string.lesson_position, state.number, state.total),
         isVoiceMissing = isVoiceMissing,
     ) {
@@ -60,8 +62,7 @@ internal fun QuizContent(
 }
 
 @Composable
-private fun Question(state: LessonUiState.Quiz, onRepeat: () -> Unit) {
-    val target = state.question.target
+private fun Question(state: ChoiceUiState, onRepeat: () -> Unit) {
     val label = stringResource(R.string.lesson_repeat)
     Row(
         horizontalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceMedium),
@@ -74,7 +75,7 @@ private fun Question(state: LessonUiState.Quiz, onRepeat: () -> Unit) {
             shape = CircleShape,
             modifier = Modifier
                 .size(64.dp)
-                .testTag(LessonTestTags.REPEAT)
+                .testTag(ChoiceTestTags.REPEAT)
                 .semantics { contentDescription = label },
         ) {
             Image(
@@ -84,22 +85,22 @@ private fun Question(state: LessonUiState.Quiz, onRepeat: () -> Unit) {
             )
         }
         Text(
-            text = target.prompt[state.language],
+            text = state.round.prompt[state.language],
             style = MaterialTheme.typography.displaySmall,
-            modifier = Modifier.testTag(LessonTestTags.PROMPT),
+            modifier = Modifier.testTag(ChoiceTestTags.PROMPT),
         )
     }
-    target.promptVisual?.let { LessonVisualView(visual = it, language = state.language, size = 118.dp) }
+    state.round.promptVisual?.let { LessonVisualView(visual = it, language = state.language, size = 118.dp) }
 }
 
 @Composable
-private fun Options(state: LessonUiState.Quiz, onAnswer: (String) -> Unit) {
-    val hasPromptVisual = state.question.target.promptVisual != null
+private fun Options(state: ChoiceUiState, onAnswer: (String) -> Unit) {
+    val hasPromptVisual = state.round.promptVisual != null
     Row(
         modifier = Modifier.padding(vertical = WhatsKidsDimens.SpaceSmall),
         horizontalArrangement = Arrangement.spacedBy(36.dp),
     ) {
-        state.question.options.forEachIndexed { index, item ->
+        state.round.options.forEachIndexed { index, item ->
             key(item.id) {
                 Option(
                     item = item,
@@ -107,7 +108,7 @@ private fun Options(state: LessonUiState.Quiz, onAnswer: (String) -> Unit) {
                     isCompact = hasPromptVisual,
                     onClick = { onAnswer(item.id) },
                     modifier = Modifier
-                        .testTag(LessonTestTags.option(item.id))
+                        .testTag(ChoiceTestTags.option(item.id))
                         .focusRequester(rememberInitialFocusRequester(requestFocus = index == 0)),
                 )
             }
@@ -118,13 +119,13 @@ private fun Options(state: LessonUiState.Quiz, onAnswer: (String) -> Unit) {
 /** Pilihan yang belum tepat hanya memudar: tanpa tanda silang, warna merah, atau pengurangan nilai. */
 @Composable
 private fun Option(
-    item: LessonItem,
-    state: LessonUiState.Quiz,
+    item: ChoiceOption,
+    state: ChoiceUiState,
     isCompact: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isCorrect = state.isAnswered && item.id == state.question.target.id
+    val isCorrect = state.isAnswered && item.id == state.round.answerId
     val isFaded = item.id in state.triedIds || (state.isAnswered && !isCorrect)
     WkFocusSurface(
         onClick = onClick,
@@ -134,7 +135,7 @@ private fun Option(
         modifier = modifier.size(width = 228.dp, height = if (isCompact) 128.dp else 208.dp),
     ) {
         LessonVisualView(
-            visual = item.optionVisual,
+            visual = item.visual,
             language = state.language,
             size = if (isCompact) 100.dp else 160.dp,
             modifier = Modifier.align(Alignment.Center).alpha(if (isFaded) 0.3f else 1f),
@@ -147,4 +148,11 @@ private fun Option(
             )
         }
     }
+}
+
+object ChoiceTestTags {
+    const val PROMPT = "choice_prompt"
+    const val REPEAT = "choice_repeat"
+
+    fun option(id: String): String = "choice_option_$id"
 }

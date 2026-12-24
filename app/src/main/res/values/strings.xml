@@ -68,8 +68,6 @@
     <string name="topic_letters">Huruf</string>
     <string name="topic_numbers">Angka</string>
     <string name="topic_counting">Menghitung</string>
-    <string name="topic_matching">Mencocokkan</string>
-    <string name="topic_puzzle">Puzzle</string>
     <string name="topic_basic_language">Bahasa dasar</string>
 
     <string name="habit_tidy_toys">Merapikan mainan</string>
@@ -92,15 +90,27 @@
     <string name="topic_vehicles">Kendaraan</string>
     <string name="row_continue">Lanjutkan belajar</string>
     <string name="row_more_topics">Jelajahi lagi</string>
-    <string name="learning_error">Ups, materi belum bisa dibuka.</string>
     <string name="lesson_repeat_hint">Tekan OK untuk mendengar lagi</string>
     <string name="lesson_repeat">Dengar lagi</string>
     <string name="lesson_voice_missing">Suara untuk bahasa ini belum terpasang di TV</string>
     <string name="lesson_quiz_title">Tebak, yuk!</string>
     <string name="lesson_position">%1$d dari %2$d</string>
-    <string name="lesson_not_found">Materi ini belum bisa dibuka.</string>
     <string name="lesson_finished_title">Hebat, %1$s!</string>
     <string name="lesson_finished_body">Kamu sudah menyelesaikan %1$s.</string>
     <string name="lesson_again">Main lagi</string>
     <string name="lesson_done">Selesai</string>
+
+    <string name="game_guess_picture">Tebak gambar</string>
+    <string name="game_guess_sound">Tebak suara</string>
+    <string name="game_pick_picture">Pilih gambar</string>
+    <string name="game_count_objects">Hitung benda</string>
+    <string name="game_match_color">Cocokkan warna</string>
+    <string name="game_match_shape">Cocokkan bentuk</string>
+    <string name="game_puzzle">Puzzle</string>
+    <string name="game_sort_objects">Kelompokkan</string>
+    <string name="row_guessing_games">Tebak-tebakan</string>
+    <string name="row_matching_games">Cocokkan dan susun</string>
+    <string name="puzzle_instruction">Potongan mana yang pas?</string>
+    <string name="browse_error">Ups, bagian ini belum bisa dibuka.</string>
+    <string name="card_stars_description">%1$d bintang</string>
 </resources>

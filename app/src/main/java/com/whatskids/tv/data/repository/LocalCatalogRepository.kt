@@ -14,7 +14,7 @@ class LocalCatalogRepository : CatalogRepository {
 
     private val sections = listOf(
         CatalogItem(CatalogId.LEARNING, plannedPhase = null),
-        CatalogItem(CatalogId.GAMES, plannedPhase = 4),
+        CatalogItem(CatalogId.GAMES, plannedPhase = null),
         CatalogItem(CatalogId.CINEMA, plannedPhase = 6),
         CatalogItem(CatalogId.STORIES, plannedPhase = 5),
         CatalogItem(CatalogId.CREATIVE, plannedPhase = 5),
@@ -30,24 +30,26 @@ class LocalCatalogRepository : CatalogRepository {
         topic(CatalogId.LETTERS, AgeGroup.FOUR_TO_FIVE),
         topic(CatalogId.NUMBERS, AgeGroup.FOUR_TO_FIVE),
         topic(CatalogId.COUNTING, AgeGroup.FOUR_TO_FIVE),
-        topic(CatalogId.MATCHING, AgeGroup.FOUR_TO_FIVE, plannedPhase = 4),
-        topic(CatalogId.PUZZLE, AgeGroup.FOUR_TO_FIVE, plannedPhase = 4),
         topic(CatalogId.BASIC_LANGUAGE, AgeGroup.FOUR_TO_FIVE),
         CatalogItem(CatalogId.BODY, plannedPhase = null),
         CatalogItem(CatalogId.VEHICLES, plannedPhase = null),
     )
 
+    private val games = CatalogId.entries
+        .filter { it.kind == CatalogKind.GAME }
+        .map { CatalogItem(it, plannedPhase = null) }
+
     private val habits = CatalogId.entries
         .filter { it.kind == CatalogKind.HABIT }
         .map { CatalogItem(it, plannedPhase = 6) }
 
-    private val items = sections + topics + habits
+    private val items = sections + topics + games + habits
 
     override fun observeItems(): Flow<List<CatalogItem>> = flowOf(items)
 
     override fun observeItem(id: CatalogId): Flow<CatalogItem?> =
         observeItems().map { list -> list.find { it.id == id } }
 
-    private fun topic(id: CatalogId, ageGroup: AgeGroup, plannedPhase: Int? = null) =
-        CatalogItem(id, plannedPhase, setOf(ageGroup))
+    private fun topic(id: CatalogId, ageGroup: AgeGroup) =
+        CatalogItem(id, plannedPhase = null, ageGroups = setOf(ageGroup))
 }

@@ -50,13 +50,24 @@ class ObserveCatalogRowsUseCaseTest {
 
     @Test
     fun learningShowsEveryPlayableTopicOnceWithSuitableOnesFirst() = runTest {
-        val rows = useCase().learning(young).first()
+        val rows = useCase().section(CatalogId.LEARNING, young).first()
         val all = rows.flatMap { row -> row.cards.map { it.item } }
 
         assertEquals(listOf(RowKind.TOPIC, RowKind.MORE_TOPICS), rows.map { it.kind })
         assertEquals(all.size, all.map { it.id }.toSet().size)
         assertTrue(all.all { it.plannedPhase == null })
         assertTrue(CatalogId.LETTERS in rows.ids(RowKind.MORE_TOPICS))
+    }
+
+    @Test
+    fun gamesShowStarsInsteadOfAProgressBar() = runTest {
+        val rows = useCase(LessonProgress(CatalogId.PUZZLE, lastIndex = 0, seenCount = 0, completions = 3))
+            .section(CatalogId.GAMES, older).first()
+
+        assertEquals(listOf(RowKind.GUESSING_GAME, RowKind.MATCHING_GAME), rows.map { it.kind })
+        val puzzle = rows.flatMap { it.cards }.single { it.item.id == CatalogId.PUZZLE }
+        assertNull(puzzle.progress)
+        assertEquals(3, puzzle.stars)
     }
 
     private fun useCase(vararg progress: LessonProgress) = ObserveCatalogRowsUseCase(

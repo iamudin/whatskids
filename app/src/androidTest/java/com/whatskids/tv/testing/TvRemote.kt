@@ -30,6 +30,10 @@ class TvRemote {
         if (!waitFor(By.text(text))) fail("Teks '$text' tidak tampil, ${describeFocus()}")
     }
 
+    fun assertDescription(description: String) = also {
+        if (!waitFor(By.desc(description))) fail("Keterangan '$description' tidak ada, ${describeFocus()}")
+    }
+
     /** Untuk elemen berbentuk lingkaran: bila terpotong tepi layar, tinggi dan lebarnya berbeda. */
     fun assertCircleNotClipped(tag: String) = also {
         if (!waitFor(By.res(tag))) fail("Elemen '$tag' tidak tampil")
@@ -64,6 +68,17 @@ class TvRemote {
             SystemClock.sleep(POLL_MS)
         }
         throw AssertionError("Tidak ada yang tampil dari ${tags.toList()}, ${describeFocus()}")
+    }
+
+    /** True bila salah satu [texts] tampil dalam [timeoutMs]. */
+    fun seesAnyText(texts: List<String>, timeoutMs: Long): Boolean {
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (SystemClock.uptimeMillis() < deadline) {
+            clearAccessibilityCache()
+            if (texts.any { device.hasObject(By.text(it)) }) return true
+            SystemClock.sleep(POLL_MS)
+        }
+        return false
     }
 
     /** Menunggu [text] hilang, misalnya karena soal berganti. */

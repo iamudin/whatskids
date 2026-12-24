@@ -1,4 +1,4 @@
-package com.whatskids.tv.feature.lesson
+package com.whatskids.tv.feature.choice
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +22,10 @@ import androidx.tv.material3.Text
 import com.whatskids.tv.R
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.LessonVisual
+import com.whatskids.tv.domain.model.PictureId
 import com.whatskids.tv.feature.common.drawable
 
-private const val STARS_PER_ROW = 5
+private const val ITEMS_PER_ROW = 5
 
 /** Menggambar isi kartu belajar setinggi [size]. */
 @Composable
@@ -42,7 +43,14 @@ internal fun LessonVisualView(
         )
         is LessonVisual.Letter -> LetterVisual(visual, language, size, modifier)
         is LessonVisual.Number -> BigText(visual.value.toString(), size, modifier)
-        is LessonVisual.Count -> StarGroup(visual.value, size, modifier)
+        is LessonVisual.Count -> CountGroup(visual, size, modifier)
+        is LessonVisual.Silhouette -> Image(
+            painter = painterResource(visual.picture.drawable()),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            modifier = modifier.size(size),
+        )
+        is LessonVisual.Group -> PictureGroup(visual.pictures, size, modifier)
         is LessonVisual.ColorBlob -> ColorBlob(Color(visual.argb), size, modifier)
     }
 }
@@ -87,22 +95,29 @@ private fun BigText(text: String, height: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Paling banyak dua baris berisi lima bintang, supaya jumlahnya mudah dihitung dengan jari. */
+/** Lima benda per baris, supaya jumlahnya mudah dihitung dengan jari. */
 @Composable
-private fun StarGroup(count: Int, height: Dp, modifier: Modifier) {
-    val starSize = min(height / 2.2f, 88.dp)
+private fun CountGroup(visual: LessonVisual.Count, height: Dp, modifier: Modifier) {
+    val itemSize = min(height / 2.2f, 88.dp)
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        List(count) { it }.chunked(STARS_PER_ROW).forEach { row ->
+        List(visual.value) { it }.chunked(ITEMS_PER_ROW).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { _ ->
-                    Image(painterResource(R.drawable.ic_shape_star), null, Modifier.size(starSize))
+                    Image(painterResource(visual.picture.drawable()), null, Modifier.size(itemSize))
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PictureGroup(pictures: List<PictureId>, height: Dp, modifier: Modifier) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        pictures.forEach { Image(painterResource(it.drawable()), null, Modifier.size(height * 0.62f)) }
     }
 }
 

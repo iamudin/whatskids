@@ -36,6 +36,8 @@ import com.whatskids.tv.core.designsystem.component.WkFocusSurface
 import com.whatskids.tv.core.designsystem.component.WkProgressBar
 import com.whatskids.tv.core.designsystem.component.rememberInitialFocusRequester
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
+import com.whatskids.tv.feature.choice.LessonVisualView
+import com.whatskids.tv.feature.common.ActivityFrame
 import com.whatskids.tv.feature.common.visuals
 
 /**
@@ -50,7 +52,7 @@ internal fun ExploreContent(
     onPrevious: () -> Unit,
     onRepeat: () -> Unit,
 ) {
-    LessonFrame(
+    ActivityFrame(
         title = stringResource(state.topic.visuals().titleRes),
         position = stringResource(R.string.lesson_position, state.index + 1, state.total),
         isVoiceMissing = isVoiceMissing,

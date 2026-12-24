@@ -49,12 +49,24 @@ fun CatalogId.visuals(): CardVisuals = when (this) {
         CardVisuals(R.string.topic_numbers, R.drawable.ic_topic_numbers, WhatsKidsColors.Sunny)
     CatalogId.COUNTING ->
         CardVisuals(R.string.topic_counting, R.drawable.ic_topic_counting, WhatsKidsColors.Lavender)
-    CatalogId.MATCHING ->
-        CardVisuals(R.string.topic_matching, R.drawable.ic_topic_matching, WhatsKidsColors.Mint)
-    CatalogId.PUZZLE ->
-        CardVisuals(R.string.topic_puzzle, R.drawable.ic_topic_puzzle, WhatsKidsColors.Coral)
     CatalogId.BASIC_LANGUAGE ->
         CardVisuals(R.string.topic_basic_language, R.drawable.ic_topic_language, WhatsKidsColors.Sky)
+    CatalogId.GUESS_PICTURE ->
+        CardVisuals(R.string.game_guess_picture, R.drawable.ic_game_guess_picture, WhatsKidsColors.Sky)
+    CatalogId.GUESS_SOUND ->
+        CardVisuals(R.string.game_guess_sound, R.drawable.ic_game_guess_sound, WhatsKidsColors.Mint)
+    CatalogId.PICK_PICTURE ->
+        CardVisuals(R.string.game_pick_picture, R.drawable.ic_game_pick_picture, WhatsKidsColors.Lavender)
+    CatalogId.COUNT_OBJECTS ->
+        CardVisuals(R.string.game_count_objects, R.drawable.ic_topic_counting, WhatsKidsColors.Coral)
+    CatalogId.MATCH_COLOR ->
+        CardVisuals(R.string.game_match_color, R.drawable.ic_game_match_color, WhatsKidsColors.Mint)
+    CatalogId.MATCH_SHAPE ->
+        CardVisuals(R.string.game_match_shape, R.drawable.ic_game_match_shape, WhatsKidsColors.Sunny)
+    CatalogId.PUZZLE ->
+        CardVisuals(R.string.game_puzzle, R.drawable.ic_topic_puzzle, WhatsKidsColors.Coral)
+    CatalogId.SORT_OBJECTS ->
+        CardVisuals(R.string.game_sort_objects, R.drawable.ic_game_sort, WhatsKidsColors.Pink)
     CatalogId.TIDY_TOYS ->
         CardVisuals(R.string.habit_tidy_toys, R.drawable.ic_habit_tidy_toys, WhatsKidsColors.Mint)
     CatalogId.BRUSH_TEETH ->

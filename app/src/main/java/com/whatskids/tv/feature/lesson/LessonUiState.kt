@@ -3,7 +3,7 @@ package com.whatskids.tv.feature.lesson
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.LessonItem
-import com.whatskids.tv.domain.model.QuizQuestion
+import com.whatskids.tv.feature.choice.ChoiceUiState
 
 sealed interface LessonUiState {
     data object Loading : LessonUiState
@@ -20,15 +20,7 @@ sealed interface LessonUiState {
         val repeatCount: Int = 0,
     ) : LessonUiState
 
-    data class Quiz(
-        val question: QuizQuestion,
-        val number: Int,
-        val total: Int,
-        val language: LearningLanguage,
-        val triedIds: Set<String> = emptySet(),
-        val feedback: String? = null,
-        val isAnswered: Boolean = false,
-    ) : LessonUiState
+    data class Quiz(val choice: ChoiceUiState) : LessonUiState
 
     data class Finished(val topic: CatalogId, val nickname: String) : LessonUiState
 }

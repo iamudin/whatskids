@@ -6,9 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.whatskids.tv.core.common.Logger
-import com.whatskids.tv.core.media.Narrator
-import com.whatskids.tv.core.media.SoundEffect
-import com.whatskids.tv.core.media.SoundEffects
 import com.whatskids.tv.core.media.SpeechLine
 import com.whatskids.tv.di.AppContainer
 import com.whatskids.tv.domain.model.CatalogId
@@ -16,15 +13,14 @@ import com.whatskids.tv.domain.model.ChildProfile
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.Lesson
 import com.whatskids.tv.domain.model.LessonItem
-import com.whatskids.tv.domain.model.LessonPhrases
 import com.whatskids.tv.domain.model.QuizBuilder
-import com.whatskids.tv.domain.model.QuizQuestion
 import com.whatskids.tv.domain.repository.LessonRepository
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
+import com.whatskids.tv.feature.choice.ActivityAudio
+import com.whatskids.tv.feature.choice.ChoicePlayer
 import com.whatskids.tv.feature.common.stateInViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,15 +43,12 @@ class LessonViewModel(
     private val profileId: Long,
     private val topicKey: String,
     private val sources: LessonSources,
-    private val narrator: Narrator,
-    private val effects: SoundEffects,
+    private val audio: ActivityAudio,
     private val quizBuilder: QuizBuilder,
     private val logger: Logger,
 ) : ViewModel() {
 
     private class Session(val profile: ChildProfile, val lesson: Lesson) {
-        var questions: List<QuizQuestion> = emptyList()
-
         /** Pelajaran dua bahasa bertanya dalam bahasa yang sedang dikenalkan. */
         val secondLanguage: LearningLanguage? =
             if (lesson.isBilingual) LearningLanguage.entries.first { it != profile.language } else null
@@ -63,13 +56,14 @@ class LessonViewModel(
     }
 
     private var session: Session? = null
+    private var quiz: ChoicePlayer? = null
 
     private val _uiState = MutableStateFlow<LessonUiState>(LessonUiState.Loading)
     val uiState: StateFlow<LessonUiState> = _uiState.asStateFlow()
 
     /** True bila bahasa yang sedang dipakai tidak punya suara di TV ini. */
     val isVoiceMissing: StateFlow<Boolean> =
-        combine(narrator.missingVoices, uiState) { missing, state -> state.languages().any { it in missing } }
+        combine(audio.narrator.missingVoices, uiState) { missing, state -> state.languages().any { it in missing } }
             .stateInViewModel(this, false)
 
     init {
@@ -93,24 +87,21 @@ class LessonViewModel(
                 _uiState.value = state.copy(repeatCount = state.repeatCount + 1)
                 readCard(session, state.item)
             }
-            is LessonUiState.Quiz -> readQuestion(session, state.question)
+            is LessonUiState.Quiz -> quiz?.repeat()
             else -> Unit
         }
     }
 
-    fun onAnswer(itemId: String) {
-        val session = session ?: return
-        val state = _uiState.value as? LessonUiState.Quiz ?: return
-        if (state.isAnswered) return
-        if (itemId == state.question.target.id) acceptAnswer(session, state) else inviteRetry(session, state, itemId)
+    fun onAnswer(optionId: String) {
+        quiz?.answer(optionId)
     }
 
     fun onPlayAgain() = showCard(0)
 
     /** Dipanggil saat layar tidak terlihat lagi, misalnya ketika tombol Home ditekan. */
-    fun onHidden() = narrator.stop()
+    fun onHidden() = audio.narrator.stop()
 
-    override fun onCleared() = narrator.stop()
+    override fun onCleared() = audio.narrator.stop()
 
     private suspend fun open() {
         try {
@@ -149,56 +140,26 @@ class LessonViewModel(
 
     private fun startQuiz() {
         val session = session ?: return
-        session.questions = quizBuilder.build(session.lesson, session.profile.ageGroup)
-        showQuestion(session, index = 0)
-    }
-
-    private fun showQuestion(session: Session, index: Int) {
-        val question = session.questions[index]
-        _uiState.value = LessonUiState.Quiz(question, index + 1, session.questions.size, session.quizLanguage)
-        readQuestion(session, question)
-    }
-
-    private fun acceptAnswer(session: Session, state: LessonUiState.Quiz) {
-        val praise = LessonPhrases.praises[(state.number - 1) % LessonPhrases.praises.size][state.language]
-        _uiState.value = state.copy(isAnswered = true, feedback = praise)
-        effects.play(SoundEffect.CORRECT)
-        narrator.speak(listOf(SpeechLine(praise, state.language)))
-        viewModelScope.launch {
-            delay(PRAISE_DURATION_MS)
-            if (state.number < state.total) showQuestion(session, state.number) else finish(session)
-        }
-    }
-
-    private fun inviteRetry(session: Session, state: LessonUiState.Quiz, itemId: String) {
-        val invitation = LessonPhrases.tryAgain[state.language]
-        _uiState.value = state.copy(triedIds = state.triedIds + itemId, feedback = invitation)
-        effects.play(SoundEffect.TRY_AGAIN)
-        narrator.speak(
-            listOf(SpeechLine(invitation, state.language), questionLine(session, state.question)),
-        )
+        quiz = ChoicePlayer(
+            rounds = quizBuilder.build(session.lesson, session.profile.ageGroup),
+            language = session.quizLanguage,
+            audio = audio,
+            scope = viewModelScope,
+            onState = { _uiState.value = LessonUiState.Quiz(it) },
+            onFinished = { finish(session) },
+        ).also { it.start() }
     }
 
     private fun finish(session: Session) {
         _uiState.value = LessonUiState.Finished(session.lesson.topic, session.profile.nickname)
-        effects.play(SoundEffect.FINISH)
-        narrator.speak(listOf(SpeechLine(LessonPhrases.finished[session.quizLanguage], session.quizLanguage)))
+        audio.celebrate(session.quizLanguage)
         saveProgress { recordCompleted(profileId, session.lesson.topic) }
     }
 
-    private fun readCard(session: Session, item: LessonItem) = narrator.speak(
+    private fun readCard(session: Session, item: LessonItem) = audio.narrator.speak(
         listOfNotNull(session.profile.language, session.secondLanguage).map { language ->
             SpeechLine(item.speech[language], language, clip = "${session.lesson.topic.key}_${item.id}")
         },
-    )
-
-    private fun readQuestion(session: Session, question: QuizQuestion) =
-        narrator.speak(listOf(questionLine(session, question)))
-
-    private fun questionLine(session: Session, question: QuizQuestion) = SpeechLine(
-        text = question.target.prompt[session.quizLanguage],
-        language = session.quizLanguage,
-        clip = "${session.lesson.topic.key}_${question.target.id}_tanya",
     )
 
     /** Gagal menyimpan progress tidak boleh menghentikan anak belajar. */
@@ -216,13 +177,11 @@ class LessonViewModel(
 
     private fun LessonUiState.languages(): List<LearningLanguage> = when (this) {
         is LessonUiState.Exploring -> listOfNotNull(language, secondLanguage)
-        is LessonUiState.Quiz -> listOf(language)
+        is LessonUiState.Quiz -> listOf(choice.language)
         else -> emptyList()
     }
 
     companion object {
-        const val PRAISE_DURATION_MS = 1_900L
-
         fun factory(profileId: Long, topicKey: String, container: AppContainer): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
@@ -234,8 +193,7 @@ class LessonViewModel(
                             container.lessonRepository,
                             container.progressRepository,
                         ),
-                        narrator = container.narrator,
-                        effects = container.soundEffects,
+                        audio = ActivityAudio(container.narrator, container.soundEffects),
                         quizBuilder = QuizBuilder(),
                         logger = container.logger,
                     )

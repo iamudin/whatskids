@@ -84,13 +84,13 @@ class ScreenStateTest {
     @Test
     fun comingSoonDescribesTheItemOrSaysNotFound() = runTest {
         assertEquals(
-            ComingSoonUiState.InDevelopment(CatalogId.GAMES, phase = 4),
-            comingSoon("games", LocalCatalogRepository()),
+            ComingSoonUiState.InDevelopment(CatalogId.STORIES, phase = 5),
+            comingSoon("stories", LocalCatalogRepository()),
         )
         assertEquals(ComingSoonUiState.NotFound, comingSoon("tidak-ada", LocalCatalogRepository()))
         assertEquals(
             ComingSoonUiState.NotFound,
-            comingSoon("games", FakeCatalogRepository(flow { throw IOException("rusak") })),
+            comingSoon("stories", FakeCatalogRepository(flow { throw IOException("rusak") })),
         )
     }
 
