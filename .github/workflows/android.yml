@@ -55,12 +55,7 @@ jobs:
           target: android-tv
           arch: x86
           profile: tv_1080p
-          script: |
-            ./gradlew :app:connectedDebugAndroidTest --stacktrace
-            ./gradlew :app:installDebug
-            adb shell am start -W -n com.whatskids.tv/.MainActivity
-            sleep 5
-            adb exec-out screencap -p > whatskids-home.png
+          script: sh scripts/ci-tv-test.sh
       - uses: actions/upload-artifact@v5
         if: always()
         with:
