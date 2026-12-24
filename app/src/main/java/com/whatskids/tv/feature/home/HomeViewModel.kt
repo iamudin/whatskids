@@ -2,44 +2,61 @@ package com.whatskids.tv.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.whatskids.tv.core.common.Logger
-import com.whatskids.tv.domain.model.AppSection
-import com.whatskids.tv.domain.repository.SectionRepository
-import kotlinx.coroutines.flow.SharingStarted
+import com.whatskids.tv.domain.model.CatalogRow
+import com.whatskids.tv.domain.model.ChildProfile
+import com.whatskids.tv.domain.repository.CatalogRepository
+import com.whatskids.tv.domain.repository.ProfileRepository
+import com.whatskids.tv.domain.usecase.ObserveHomeRowsUseCase
+import com.whatskids.tv.feature.common.stateInViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+
+sealed interface HomeUiState {
+    data object Loading : HomeUiState
+    data object Error : HomeUiState
+    data class Ready(val profile: ChildProfile, val rows: List<CatalogRow>) : HomeUiState
+}
 
 class HomeViewModel(
-    repository: SectionRepository,
+    profileId: Long,
+    profiles: ProfileRepository,
+    observeHomeRows: ObserveHomeRowsUseCase,
     logger: Logger,
 ) : ViewModel() {
 
-    val uiState: StateFlow<HomeUiState> = repository.observeSections()
-        .map(::toUiState)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<HomeUiState> = profiles.observeProfile(profileId)
+        .flatMapLatest { profile -> readyState(profile, observeHomeRows) }
         .catch { cause ->
-            logger.error("Gagal memuat menu utama", cause)
+            logger.error("Gagal memuat Home", cause)
             emit(HomeUiState.Error)
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
-            initialValue = HomeUiState.Loading,
-        )
+        .stateInViewModel(this, HomeUiState.Loading)
 
-    private fun toUiState(sections: List<AppSection>): HomeUiState =
-        if (sections.isEmpty()) HomeUiState.Empty else HomeUiState.Ready(sections)
+    /** Profil yang sudah tidak ada diperlakukan sebagai error: layar menawarkan pilih profil lagi. */
+    private fun readyState(profile: ChildProfile?, rows: ObserveHomeRowsUseCase): Flow<HomeUiState> =
+        if (profile == null) {
+            flowOf(HomeUiState.Error)
+        } else {
+            rows(profile.ageGroup).map { HomeUiState.Ready(profile, it) }
+        }
 
     companion object {
         fun factory(
-            repository: SectionRepository,
+            profileId: Long,
+            profiles: ProfileRepository,
+            catalog: CatalogRepository,
             logger: Logger,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { HomeViewModel(repository, logger) }
+            initializer { HomeViewModel(profileId, profiles, ObserveHomeRowsUseCase(catalog), logger) }
         }
     }
 }

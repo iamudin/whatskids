@@ -1,105 +1,105 @@
 package com.whatskids.tv.feature.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
 import com.whatskids.tv.R
+import com.whatskids.tv.core.designsystem.component.WkButton
 import com.whatskids.tv.core.designsystem.component.WkMessage
 import com.whatskids.tv.core.designsystem.component.WkScreen
+import com.whatskids.tv.core.designsystem.component.rememberFocusMemory
+import com.whatskids.tv.core.designsystem.component.rememberInitialFocusRequester
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
-import com.whatskids.tv.domain.model.SectionId
+import com.whatskids.tv.domain.model.CatalogId
 
-/** Home versi fondasi. Header profil, tombol hero, dan baris konten lain menyusul di Phase 2. */
+/** Semua jalan keluar dari Home. */
+data class HomeActions(
+    val onOpenItem: (CatalogId) -> Unit,
+    val onSwitchProfile: () -> Unit,
+    val onOpenParentMode: () -> Unit,
+)
+
+/** Baris Continue Learning menyusul di Phase 3, setelah ada aktivitas nyata untuk dilanjutkan. */
 @Composable
-fun HomeScreen(
-    viewModel: HomeViewModel,
-    onOpenSection: (SectionId) -> Unit,
-) {
+fun HomeScreen(viewModel: HomeViewModel, actions: HomeActions) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(uiState = uiState, onOpenSection = onOpenSection)
-}
-
-@Composable
-private fun HomeContent(
-    uiState: HomeUiState,
-    onOpenSection: (SectionId) -> Unit,
-) {
     WkScreen {
-        when (uiState) {
+        when (val state = uiState) {
             HomeUiState.Loading -> Unit
-            HomeUiState.Empty ->
-                WkMessage(stringResource(R.string.home_empty), Modifier.align(Alignment.Center))
-            HomeUiState.Error ->
-                WkMessage(stringResource(R.string.home_error), Modifier.align(Alignment.Center))
-            is HomeUiState.Ready -> Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(vertical = WhatsKidsDimens.SafeVertical),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                HomeHeader(Modifier.padding(horizontal = WhatsKidsDimens.SafeHorizontal))
-                HomeGreeting(Modifier.padding(horizontal = WhatsKidsDimens.SafeHorizontal))
-                SectionRow(sections = uiState.sections, onOpenSection = onOpenSection)
-            }
+            HomeUiState.Error -> HomeError(
+                onChooseProfile = actions.onSwitchProfile,
+                modifier = Modifier.align(Alignment.Center),
+            )
+            is HomeUiState.Ready -> HomeContent(state, actions)
         }
     }
 }
 
 @Composable
-private fun HomeHeader(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceMedium),
-        verticalAlignment = Alignment.CenterVertically,
+private fun HomeContent(state: HomeUiState.Ready, actions: HomeActions) {
+    val focus = rememberFocusMemory(defaultTag = HomeTestTags.START)
+    val horizontalSafeArea = Modifier.padding(horizontal = WhatsKidsDimens.SafeHorizontal)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = WhatsKidsDimens.SafeVertical),
+        verticalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceMedium),
     ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = stringResource(R.string.app_tagline),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        item(key = "header") {
+            HomeHeader(state.profile, focus, actions, horizontalSafeArea)
+        }
+        item(key = "hero") {
+            HeroBanner(
+                focus = focus,
+                onStart = { actions.onOpenItem(CatalogId.LEARNING) },
+                modifier = horizontalSafeArea,
+            )
+        }
+        items(items = state.rows, key = { it.kind.name }) { row ->
+            HomeCatalogRow(
+                row = row,
+                nickname = state.profile.nickname,
+                focus = focus,
+                onOpenItem = actions.onOpenItem,
+            )
+        }
     }
 }
 
 @Composable
-private fun HomeGreeting(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceLarge),
-        verticalAlignment = Alignment.CenterVertically,
+private fun HomeError(onChooseProfile: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceLarge),
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_bimo),
-            contentDescription = stringResource(R.string.bimo_description),
-            modifier = Modifier.height(190.dp),
+        WkMessage(stringResource(R.string.home_error))
+        WkButton(
+            text = stringResource(R.string.home_choose_profile),
+            onClick = onChooseProfile,
+            modifier = Modifier
+                .testTag(HomeTestTags.CHOOSE_PROFILE)
+                .focusRequester(rememberInitialFocusRequester()),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceSmall)) {
-            Text(
-                text = stringResource(R.string.home_greeting),
-                style = MaterialTheme.typography.displayMedium,
-            )
-            Text(
-                text = stringResource(R.string.home_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
     }
+}
+
+object HomeTestTags {
+    const val START = "home_start"
+    const val PROFILE = "home_profile"
+    const val PARENT = "home_parent"
+    const val CHOOSE_PROFILE = "home_choose_profile"
+
+    fun card(id: CatalogId): String = "card_${id.key}"
 }

@@ -2,13 +2,56 @@
 <resources>
     <string name="app_name" translatable="false">WhatsKids</string>
     <string name="app_tagline" translatable="false">Learn, Play, Grow!</string>
+    <string name="language_sample_indonesian" translatable="false">Halo!</string>
+    <string name="language_sample_english" translatable="false">Hello!</string>
 
     <string name="bimo_description">Bimo si beruang kecil</string>
 
-    <string name="home_greeting">Halo, Petualang Kecil!</string>
-    <string name="home_subtitle">Hari ini kita mau main apa?</string>
-    <string name="home_empty">Belum ada kegiatan. Coba lagi nanti, ya!</string>
-    <string name="home_error">Ups, ada yang belum siap. Coba buka lagi, ya!</string>
+    <string name="welcome_title">Halo, aku Bimo!</string>
+    <string name="welcome_body">Ayo belajar, bermain, dan tumbuh bersama. Kita kenalan dulu, ya!</string>
+    <string name="welcome_start">Ayo mulai</string>
+
+    <string name="profiles_title">Siapa yang mau main?</string>
+    <string name="profiles_add">Tambah</string>
+    <string name="profiles_error">Ups, daftar profil belum bisa dibuka. Coba buka lagi aplikasinya, ya!</string>
+
+    <string name="add_profile_name_title">Siapa nama panggilanmu?</string>
+    <string name="add_profile_avatar_title">Pilih gambar kesukaanmu</string>
+    <string name="add_profile_age_title">Berapa umurmu?</string>
+    <string name="add_profile_language_title">Mau belajar pakai bahasa apa?</string>
+    <string name="add_profile_name_placeholder">Nama</string>
+    <string name="add_profile_name_required">Tulis namanya dulu, ya!</string>
+    <string name="add_profile_save_failed">Ups, belum tersimpan. Coba pilih lagi, ya!</string>
+    <string name="add_profile_next">Lanjut</string>
+    <string name="add_profile_step">Langkah %1$d dari %2$d</string>
+
+    <string name="key_space">Spasi</string>
+    <string name="key_delete">Hapus</string>
+
+    <string name="avatar_cat">Kucing</string>
+    <string name="avatar_rabbit">Kelinci</string>
+    <string name="avatar_panda">Panda</string>
+    <string name="avatar_fox">Rubah</string>
+    <string name="avatar_frog">Katak</string>
+    <string name="avatar_chick">Anak ayam</string>
+
+    <string name="age_two_to_three">2–3 tahun</string>
+    <string name="age_four_to_five">4–5 tahun</string>
+
+    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_english">Bahasa Inggris</string>
+
+    <string name="home_hello">Halo, %1$s!</string>
+    <string name="home_switch_profile">Ganti profil</string>
+    <string name="home_parent_mode">Area orang tua</string>
+    <string name="home_hero_title">Halo, Petualang Kecil!</string>
+    <string name="home_hero_body">Hari ini kita belajar hal baru, yuk!</string>
+    <string name="home_hero_start">Mulai Belajar</string>
+    <string name="home_row_sections">Mau main apa?</string>
+    <string name="home_row_topics">Pilihan untuk %1$s</string>
+    <string name="home_row_habits">Kebiasaan baik</string>
+    <string name="home_error">Ups, profil ini belum bisa dibuka.</string>
+    <string name="home_choose_profile">Pilih profil</string>
 
     <string name="section_learning">Belajar</string>
     <string name="section_games">Bermain</string>
@@ -17,8 +60,31 @@
     <string name="section_creative">Kreasi</string>
     <string name="section_activities">Aktivitas</string>
 
-    <string name="section_in_progress">Bimo sedang menyiapkan bagian ini.</string>
-    <string name="section_planned_phase">Hadir di Phase %1$d</string>
-    <string name="section_not_found">Halaman ini tidak ditemukan.</string>
-    <string name="action_back_home">Kembali</string>
+    <string name="topic_colors">Warna</string>
+    <string name="topic_shapes">Bentuk</string>
+    <string name="topic_sounds">Suara</string>
+    <string name="topic_animals">Hewan</string>
+    <string name="topic_objects">Mengenal benda</string>
+    <string name="topic_letters">Huruf</string>
+    <string name="topic_numbers">Angka</string>
+    <string name="topic_counting">Menghitung</string>
+    <string name="topic_matching">Mencocokkan</string>
+    <string name="topic_puzzle">Puzzle</string>
+    <string name="topic_basic_language">Bahasa dasar</string>
+
+    <string name="habit_tidy_toys">Merapikan mainan</string>
+    <string name="habit_brush_teeth">Menggosok gigi</string>
+    <string name="habit_wash_hands">Mencuci tangan</string>
+    <string name="habit_make_bed">Merapikan tempat tidur</string>
+    <string name="habit_share">Berbagi dengan teman</string>
+    <string name="habit_thank_you">Bilang terima kasih</string>
+    <string name="habit_polite_words">Bilang tolong dan maaf</string>
+    <string name="habit_routine">Rutinitas pagi dan malam</string>
+
+    <string name="coming_soon_body">Bimo sedang menyiapkan bagian ini.</string>
+    <string name="coming_soon_parent_body">Pengaturan untuk orang tua sedang disiapkan.</string>
+    <string name="coming_soon_phase">Hadir di Phase %1$d</string>
+    <string name="coming_soon_not_found">Halaman ini tidak ditemukan.</string>
+
+    <string name="action_back">Kembali</string>
 </resources>

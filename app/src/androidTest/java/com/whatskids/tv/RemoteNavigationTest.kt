@@ -1,104 +1,200 @@
 package com.whatskids.tv
 
-import android.os.Build
-import android.os.SystemClock
-import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
-import com.whatskids.tv.domain.model.SectionId
+import com.whatskids.tv.di.DefaultAppContainer
+import com.whatskids.tv.domain.model.AgeGroup
+import com.whatskids.tv.domain.model.Avatar
+import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.domain.model.CatalogKind
+import com.whatskids.tv.domain.model.LearningLanguage
+import com.whatskids.tv.domain.model.NewChildProfile
+import com.whatskids.tv.feature.comingsoon.ComingSoonTestTags
 import com.whatskids.tv.feature.home.HomeTestTags
-import com.whatskids.tv.feature.section.SectionTestTags
-import org.junit.Assert.fail
-import org.junit.Rule
+import com.whatskids.tv.feature.profile.AddProfileTestTags
+import com.whatskids.tv.feature.profile.ProfilesTestTags
+import com.whatskids.tv.feature.welcome.WelcomeTestTags
+import com.whatskids.tv.testing.TvRemote
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Menekan tombol D-pad sungguhan, sama seperti remote TV. */
 @RunWith(AndroidJUnit4::class)
 class RemoteNavigationTest {
 
-    @get:Rule
-    val activityRule = ActivityScenarioRule(MainActivity::class.java)
+    private val container =
+        ApplicationProvider.getApplicationContext<WhatsKidsApplication>().container as DefaultAppContainer
+    private val remote = TvRemote()
+    private var activity: ActivityScenario<MainActivity>? = null
 
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val device = UiDevice.getInstance(instrumentation)
+    @Before
+    fun startWithoutProfiles() = container.database.clearAllTables()
 
-    @Test
-    fun firstCardHasInitialFocus() {
-        assertFocused(card(SectionId.LEARNING))
+    @After
+    fun closeApp() {
+        activity?.close()
     }
 
     @Test
-    fun dpadReachesEveryCardAndStopsAtTheEnds() {
-        assertFocused(card(SectionId.LEARNING))
-        SectionId.entries.drop(1).forEach { id ->
-            device.pressDPadRight()
-            assertFocused(card(id))
-        }
-        device.pressDPadRight()
-        assertFocused(card(SectionId.entries.last()))
+    fun firstRunCreatesAProfileUsingOnlyTheRemote() {
+        openApp()
+        remote.assertFocused(WelcomeTestTags.START).assertText("Halo, aku Bimo!").capture("1-welcome")
 
-        SectionId.entries.dropLast(1).reversed().forEach { id ->
-            device.pressDPadLeft()
-            assertFocused(card(id))
-        }
+        remote.ok().assertFocused(AddProfileTestTags.key('A'))
+        typeName("BUDI")
+        remote.assertText("Budi").capture("2-nama")
+        moveToNext()
+
+        remote.ok().assertFocused(option(Avatar.CAT.key)).capture("3-avatar")
+        remote.right().right().assertFocused(option(Avatar.PANDA.key))
+        remote.ok().assertFocused(option(AgeGroup.TWO_TO_THREE.key)).capture("4-usia")
+        remote.right().assertFocused(option(AgeGroup.FOUR_TO_FIVE.key))
+        remote.ok().assertFocused(option(LearningLanguage.INDONESIAN.key)).capture("5-bahasa")
+
+        remote.ok().assertFocused(HomeTestTags.START).assertText("Halo, Budi!").capture("6-home")
+        // Setelah profil dibuat, Back menuju pemilihan profil, bukan kembali ke formulir.
+        remote.back().assertText("Siapa yang mau main?").capture("7-profil")
     }
 
     @Test
-    fun remoteBackReturnsToTheSameCard() {
-        openGames()
-        device.pressBack()
-        assertFocused(card(SectionId.GAMES))
+    fun emptyNameIsExplainedAndFocusStays() {
+        openApp()
+        remote.assertFocused(WelcomeTestTags.START).ok().assertFocused(AddProfileTestTags.key('A'))
+        moveToNext()
+        remote.ok().assertText("Tulis namanya dulu, ya!").assertFocused(AddProfileTestTags.NEXT)
     }
 
     @Test
-    fun onScreenBackButtonReturnsToTheSameCard() {
-        openGames()
-        device.pressDPadCenter()
-        assertFocused(card(SectionId.GAMES))
+    fun backInTheFormReturnsToThePreviousAnswer() {
+        openApp()
+        remote.assertFocused(WelcomeTestTags.START).ok().assertFocused(AddProfileTestTags.key('A')).ok()
+        moveToNext()
+        remote.ok().assertFocused(option(Avatar.CAT.key))
+        remote.right().assertFocused(option(Avatar.RABBIT.key))
+        remote.ok().assertFocused(option(AgeGroup.TWO_TO_THREE.key))
+
+        remote.back().assertFocused(option(Avatar.RABBIT.key))
+        remote.back().assertFocused(AddProfileTestTags.key('A'))
+        remote.back().assertFocused(WelcomeTestTags.START)
     }
 
-    private fun openGames() {
-        assertFocused(card(SectionId.LEARNING))
-        device.pressDPadRight()
-        assertFocused(card(SectionId.GAMES))
-        device.pressDPadCenter()
-        assertFocused(SectionTestTags.BACK)
+    @Test
+    fun profileSelectionRemembersTheLastChild() {
+        val first = addProfile("Budi", AgeGroup.TWO_TO_THREE)
+        val second = addProfile("Siti", AgeGroup.FOUR_TO_FIVE)
+        openApp()
+        remote.assertFocused(ProfilesTestTags.profile(first))
+        remote.right().assertFocused(ProfilesTestTags.profile(second))
+        remote.right().assertFocused(ProfilesTestTags.ADD)
+        remote.left().assertFocused(ProfilesTestTags.profile(second))
+
+        remote.ok().assertFocused(HomeTestTags.START).assertText("Halo, Siti!")
+        remote.up().assertFocused(HomeTestTags.PROFILE)
+        remote.ok().assertFocused(ProfilesTestTags.profile(second))
     }
 
-    private fun card(id: SectionId) = HomeTestTags.sectionCard(id)
+    @Test
+    fun everyCardOnHomeIsReachable() {
+        openHome(AgeGroup.TWO_TO_THREE)
+        val topics = listOf(
+            CatalogId.COLORS, CatalogId.SHAPES, CatalogId.SOUNDS, CatalogId.ANIMALS, CatalogId.OBJECTS,
+        )
+        listOf(cards(CatalogKind.SECTION), topics.map(HomeTestTags::card), cards(CatalogKind.HABIT))
+            .forEachIndexed { index, row ->
+                remote.down()
+                visitWholeRow(row)
+                remote.capture("8-home-baris-${index + 1}")
+            }
+    }
 
-    private fun assertFocused(tag: String) {
-        val selector = By.res(tag).focused(true)
-        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
-        while (SystemClock.uptimeMillis() < deadline) {
-            clearAccessibilityCache()
-            if (device.hasObject(selector)) return
-            SystemClock.sleep(POLL_MS)
+    @Test
+    fun returningToARowKeepsItsCard() {
+        openHome(AgeGroup.FOUR_TO_FIVE)
+        val sections = cards(CatalogKind.SECTION)
+        remote.down()
+        moveToStart(sections)
+        remote.right().right().assertFocused(sections[2])
+        remote.up().assertFocused(HomeTestTags.START)
+        remote.down().assertFocused(sections[2])
+    }
+
+    @Test
+    fun backFromACardDeepInHomeReturnsToThatCard() {
+        openHome(AgeGroup.FOUR_TO_FIVE)
+        val habits = cards(CatalogKind.HABIT)
+        remote.down().awaitFocusIn(cards(CatalogKind.SECTION))
+        remote.down().awaitFocusIn(cards(CatalogKind.TOPIC))
+        remote.down()
+        moveToStart(habits)
+        remote.right().right().right().assertFocused(habits[3])
+
+        remote.ok().assertFocused(ComingSoonTestTags.BACK).capture("9-segera-hadir")
+        remote.back().assertFocused(habits[3])
+        remote.ok().assertFocused(ComingSoonTestTags.BACK)
+        remote.ok().assertFocused(habits[3])
+    }
+
+    @Test
+    fun parentButtonOpensOnlyThePlaceholder() {
+        openHome(AgeGroup.TWO_TO_THREE)
+        remote.up().assertFocused(HomeTestTags.PROFILE)
+        remote.right().assertFocused(HomeTestTags.PARENT)
+        remote.ok().assertFocused(ComingSoonTestTags.BACK).assertText("Hadir di Phase 8")
+        remote.back().assertFocused(HomeTestTags.PARENT)
+    }
+
+    private fun openApp() {
+        activity = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    private fun openHome(ageGroup: AgeGroup) {
+        val id = addProfile("Budi", ageGroup)
+        openApp()
+        remote.assertFocused(ProfilesTestTags.profile(id)).ok().assertFocused(HomeTestTags.START)
+    }
+
+    private fun addProfile(nickname: String, ageGroup: AgeGroup): Long = runBlocking {
+        container.profileRepository.addProfile(
+            NewChildProfile(nickname, Avatar.PANDA, ageGroup, LearningLanguage.INDONESIAN),
+        )
+    }
+
+    private fun visitWholeRow(row: List<String>) {
+        moveToStart(row)
+        row.drop(1).forEach { tag -> remote.right().assertFocused(tag) }
+        // Menekan kanan di ujung baris tidak boleh menghilangkan fokus.
+        remote.right().assertFocused(row.last())
+    }
+
+    private fun moveToStart(row: List<String>) {
+        val start = row.indexOf(remote.awaitFocusIn(row))
+        for (index in start - 1 downTo 0) remote.left().assertFocused(row[index])
+    }
+
+    /** Mengetik lewat keyboard huruf, dimulai dari huruf A. Setiap baris berisi 7 tombol. */
+    private fun typeName(name: String) {
+        var position = 0
+        name.forEach { letter ->
+            val target = letter - 'A'
+            repeat(target / 7 - position / 7) { remote.down() }
+            repeat(position / 7 - target / 7) { remote.up() }
+            repeat(target % 7 - position % 7) { remote.right() }
+            repeat(position % 7 - target % 7) { remote.left() }
+            remote.assertFocused(AddProfileTestTags.key(letter)).ok()
+            position = target
         }
-        fail("Elemen '$tag' seharusnya fokus, tetapi ${describeFocus()}")
     }
 
-    /**
-     * UiAutomator menyimpan salinan pohon layar yang bisa basi setelah fokus Compose berpindah.
-     * Tanpa ini, test membaca fokus lama dan gagal walaupun aplikasi sudah benar.
-     */
-    private fun clearAccessibilityCache() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            instrumentation.uiAutomation.clearCache()
-        }
+    /** Tombol Lanjut berada di bawah baris terakhir keyboard. */
+    private fun moveToNext() {
+        repeat(4) { remote.down() }
+        remote.assertFocused(AddProfileTestTags.NEXT)
     }
 
-    /** Membedakan bug fokus di aplikasi dari dialog sistem yang menutupi layar. */
-    private fun describeFocus(): String {
-        val focused = runCatching { device.findObject(By.focused(true))?.resourceName }.getOrNull()
-        return "paket di depan=${device.currentPackageName}, fokus=${focused ?: "tidak ada"}"
-    }
+    private fun cards(kind: CatalogKind) = CatalogId.entries.filter { it.kind == kind }.map(HomeTestTags::card)
 
-    private companion object {
-        const val TIMEOUT_MS = 10_000L
-        const val POLL_MS = 100L
-    }
+    private fun option(key: String) = AddProfileTestTags.option(key)
 }

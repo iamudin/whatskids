@@ -14,6 +14,7 @@ fun WkButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onFocused: () -> Unit = {},
 ) {
     WkFocusSurface(
         onClick = onClick,
@@ -21,6 +22,7 @@ fun WkButton(
         contentColor = MaterialTheme.colorScheme.onSecondary,
         shape = CircleShape,
         modifier = modifier,
+        onFocused = onFocused,
     ) {
         Text(
             text = text,

@@ -30,6 +30,10 @@ jobs:
         with:
           name: WhatsKids-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Skema database sudah tersimpan di repo
+        run: |
+          cat app/schemas/com.whatskids.tv.core.database.WhatsKidsDatabase/*.json
+          test -z "$(git status --porcelain app/schemas)"
       - name: Unit test
         run: ./gradlew :app:testDebugUnitTest
       - name: Lint
@@ -67,6 +71,6 @@ jobs:
         with:
           name: hasil-emulator-tv
           path: |
-            whatskids-home.png
+            layar/
             gagal-*.png
             test-remote.txt

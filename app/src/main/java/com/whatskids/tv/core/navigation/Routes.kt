@@ -3,8 +3,23 @@ package com.whatskids.tv.core.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object HomeRoute
+data object SplashRoute
 
-/** [sectionKey] berisi SectionId.key. */
 @Serializable
-data class SectionRoute(val sectionKey: String)
+data object WelcomeRoute
+
+@Serializable
+data object ProfilesRoute
+
+@Serializable
+data object AddProfileRoute
+
+@Serializable
+data class HomeRoute(val profileId: Long)
+
+/** [itemKey] berisi CatalogId.key. */
+@Serializable
+data class ComingSoonRoute(val itemKey: String)
+
+@Serializable
+data object ParentRoute
