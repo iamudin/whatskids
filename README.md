@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 7 (Firebase & Offline)**.
+Package: `com.whatskids.tv`. Status: **Phase 8 (Parent Mode)**.
 
 ## Menjalankan
 
@@ -37,20 +37,23 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
   dilanjutkan dari posisi terakhir. Semua video ada di dalam aplikasi, jadi bisa ditonton tanpa internet.
 - Aktivitas: 5 rangkaian gerak bersama Bimo yang maju sendiri, dan panduan kebiasaan baik. Anak sendiri yang
   menandai kebiasaan hari ini; TV tidak memeriksa apa pun.
+- Area orang tua dengan PIN: waktu main 7 hari terakhir, batas waktu harian, kemajuan belajar, riwayat tontonan,
+  bagian yang boleh dibuka, ubah dan hapus profil, bahasa aplikasi, video offline, akun, dan ganti PIN.
+- Batas waktu: pemberitahuan lima menit sebelum habis, lalu layar istirahat. Orang tua bisa menambah 15 menit.
 - Sinkronisasi antar TV dan katalog video dari cloud, aktif bila Firebase dipasang. Caranya ada di
   [`firebase/README.md`](firebase/README.md). Tanpa Firebase, semua data tetap di TV.
 - Materi tersedia dalam bahasa Indonesia dan Inggris, mengikuti bahasa belajar di profil.
 - Progress per anak, baris Lanjutkan belajar, dan pelajaran yang dilanjutkan dari kartu terakhir.
 - Fokus kembali ke kartu yang sama setelah tombol Back.
-- Antarmuka selalu berbahasa Indonesia. Teks Inggris di `values-en` disiapkan untuk pilihan bahasa di Phase 8.
+- Antarmuka berbahasa Indonesia atau Inggris, dipilih orang tua, tidak mengikuti bahasa TV.
 
 ## Yang masih sementara
 
-- Tombol orang tua membuka layar sementara. Parent Mode dan PIN dibangun di Phase 8.
-- Layar masuk akun orang tua dan pilihan mengunduh video cloud ada di Phase 8, jadi sinkronisasi belum bisa dipakai dari layar.
+- Masuk akun dan video cloud sudah ada, tetapi belum pernah dicoba dengan proyek Firebase sungguhan; pengujiannya
+  memakai Firebase Emulator.
+- Batas waktu dan pilihan isi tersimpan per TV, belum ikut disamakan lewat akun.
 - Aplikasi belum mengenali gerakan anak; rangkaian gerak hanya memberi contoh dan aba-aba.
 - Suara hewan masih berupa tiruan bunyi yang diucapkan narator, bukan rekaman hewan asli.
-- Mengubah dan menghapus profil belum tersedia; keduanya masuk Parent Mode.
 
 ## Menambahkan rekaman suara
 
@@ -84,11 +87,20 @@ domain              model dan interface repository, tanpa kode Android
 data                entity, DAO, materi belajar, dan implementasi repository
 data/remote         Firebase Auth, Firestore, dan Storage
 data/sync           penyamaan data TV dan cloud
+data/security       hash dan penyimpanan PIN
 di                  AppContainer
 feature/*           satu folder per layar: UiState, ViewModel, Screen
 ```
 
-Paket yang belum punya isi sengaja tidak dibuat: `feature/parental` (Phase 8).
+## Keamanan Parent Mode
+
+- PIN tidak pernah disimpan. Yang tersimpan adalah hasil PBKDF2 dengan salt acak, disegel lagi dengan kunci di
+  Android Keystore yang tidak bisa disalin keluar dari TV.
+- Lima kali salah berarti menunggu 30 detik, dan terus bertambah sampai 15 menit. Menutup aplikasi tidak menghapusnya.
+- PIN diminta lagi setiap kali area orang tua dibuka atau aplikasi ditinggalkan, dan saat menambah profil.
+- PIN pertama dibuat setelah menjawab soal perkalian. Ini menahan anak 2–5 tahun, bukan kakak yang sudah bersekolah:
+  buat PIN segera setelah memasang aplikasi.
+- PIN yang lupa diganti lewat kata sandi akun orang tua. Tanpa akun, satu-satunya jalan adalah menghapus data aplikasi.
 
 ## Keputusan arsitektur
 

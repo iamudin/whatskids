@@ -124,7 +124,7 @@ class ParentModeTest {
         remote.right()
         app.moveInRow(languages, languages[1])
         remote.ok().assertText("App language")
-        remote.back().assertText("Hi, Budi!")
+        remote.back().assertText("Hello, Budi!")
     }
 
     @Test

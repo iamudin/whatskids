@@ -3,6 +3,7 @@ package com.whatskids.tv.feature.parental
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,8 +17,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.testTag
@@ -100,6 +104,7 @@ private fun ProfileForm(child: ChildProfile?, source: ProfileFormSource, onSaved
 
 @Composable
 private fun ParentMenu(state: ParentUiState, viewModel: ParentViewModel, onChangePin: () -> Unit) {
+    val content = remember { FocusRequester() }
     WkScreen {
         Row(
             modifier = Modifier
@@ -109,10 +114,10 @@ private fun ParentMenu(state: ParentUiState, viewModel: ParentViewModel, onChang
         ) {
             Column(Modifier.width(210.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.home_parent_mode), style = MaterialTheme.typography.titleLarge)
-                PageList(state.page, viewModel::onPage)
+                PageList(state.page, viewModel::onPage, content)
             }
             Column(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(content).focusGroup(),
                 verticalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceMedium),
             ) {
                 state.notice?.let { Notice(it) }
@@ -122,9 +127,9 @@ private fun ParentMenu(state: ParentUiState, viewModel: ParentViewModel, onChang
     }
 }
 
-/** Halaman mengikuti menu yang sedang fokus; tombol kanan masuk ke isinya. */
+/** Halaman mengikuti menu yang sedang fokus; tombol kanan selalu masuk ke pilihan pertama di [content]. */
 @Composable
-private fun PageList(current: ParentPage, onPage: (ParentPage) -> Unit) {
+private fun PageList(current: ParentPage, onPage: (ParentPage) -> Unit, content: FocusRequester) {
     Column(modifier = Modifier.focusRestorer(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         ParentPage.entries.forEach { page ->
             val isCurrent = page == current
@@ -141,6 +146,7 @@ private fun PageList(current: ParentPage, onPage: (ParentPage) -> Unit) {
                     .height(42.dp)
                     .testTag(ParentTestTags.page(page))
                     .semantics { selected = isCurrent }
+                    .focusProperties { right = content }
                     .focusRequester(rememberInitialFocusRequester(requestFocus = isCurrent)),
             ) {
                 Text(
