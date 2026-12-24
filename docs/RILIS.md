@@ -60,7 +60,7 @@ Jawaban untuk formulir **Data safety**:
 
 | Pemeriksaan | Cara |
 |---|---|
-| Buka dari nol 0,9 detik, memori 49 MB saat memutar video, APK 14 MB, AAB 19 MB | Diukur di emulator pada build rilis; TV murah bisa lebih lambat |
+| Buka dari nol 0,9–1,6 detik, memori sekitar 49 MB saat memutar video, APK 14 MB, AAB 19 MB | Diukur di emulator pada build rilis; TV murah bisa lebih lambat |
 | Tidak ada iklan, analitik, chat, `WebView`, lokasi, mikrofon, kamera, atau ID iklan | Daftar izin APK rilis diuji di CI |
 | Halaman masuk lewat browser bawaan Firebase dibuang | Manifest APK rilis diuji di CI |
 | Data anak tidak ikut cadangan cloud atau pindah perangkat | `allowBackup=false` dan `data_extraction_rules.xml` |
