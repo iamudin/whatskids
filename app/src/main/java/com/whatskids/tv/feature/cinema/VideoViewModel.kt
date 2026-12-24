@@ -175,8 +175,14 @@ class VideoViewModel(
         return if (position in RESUME_MARGIN_MS..(history.durationMs - RESUME_MARGIN_MS)) position else 0
     }
 
-    private suspend fun followPlayback(session: Session) = player.state.collect { playback ->
-        if (playback.isEnded && watching() != null) finish(session) else updateWatching { it.copy(playback = playback) }
+    private suspend fun followPlayback(session: Session) {
+        player.state.collect { playback ->
+            if (playback.isEnded && watching() != null) {
+                finish(session)
+            } else {
+                updateWatching { it.copy(playback = playback) }
+            }
+        }
     }
 
     private suspend fun savePeriodically() {
