@@ -5,9 +5,12 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.whatskids.tv.core.database.WhatsKidsDatabase
+import com.whatskids.tv.data.repository.RoomArtworkRepository
 import com.whatskids.tv.data.repository.RoomProfileRepository
 import com.whatskids.tv.data.repository.RoomProgressRepository
+import com.whatskids.tv.domain.model.Artwork
 import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.domain.model.NEW_ARTWORK_ID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -33,7 +36,7 @@ class DatabaseMigrationTest {
                     "VALUES (3, 'Budi', 'fox', '4-5', 'id')",
             )
         }
-        helper.runMigrationsAndValidate(TEST_DATABASE, 2, true).close()
+        helper.runMigrationsAndValidate(TEST_DATABASE, 3, true).close()
 
         val database = Room
             .databaseBuilder(instrumentation.targetContext, WhatsKidsDatabase::class.java, TEST_DATABASE)
@@ -48,6 +51,11 @@ class DatabaseMigrationTest {
             val saved = progress.observeProgress(profile.id).first().single()
             assertEquals(2, saved.lastIndex)
             assertEquals(5, saved.seenCount)
+
+            val artworks = RoomArtworkRepository(database.artworkDao())
+            val id = artworks.save(profile.id, Artwork(NEW_ARTWORK_ID, CatalogId.COLOR_FISH, "r....."))
+            artworks.save(profile.id, Artwork(id, CatalogId.COLOR_FISH, "rb...."))
+            assertEquals("rb....", artworks.observeArtworks(profile.id).first().single().cells)
         } finally {
             database.close()
         }

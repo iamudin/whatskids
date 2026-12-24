@@ -61,6 +61,11 @@ fun PictureId.drawable(): Int = when (this) {
     PictureId.SHIP -> R.drawable.ic_pic_ship
     PictureId.PLANE -> R.drawable.ic_pic_plane
     PictureId.TRUCK -> R.drawable.ic_pic_truck
+    PictureId.FOX -> R.drawable.ic_avatar_fox
+    PictureId.CHICK -> R.drawable.ic_avatar_chick
+    PictureId.TREE -> R.drawable.ic_tree
+    PictureId.SUN -> R.drawable.ic_sun
+    PictureId.WATER_DROP -> R.drawable.ic_habit_wash_hands
     PictureId.CIRCLE -> R.drawable.ic_shape_circle
     PictureId.SQUARE -> R.drawable.ic_shape_square
     PictureId.TRIANGLE -> R.drawable.ic_shape_triangle

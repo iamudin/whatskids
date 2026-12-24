@@ -2,6 +2,7 @@ package com.whatskids.tv.feature
 
 import com.whatskids.tv.data.repository.LocalCatalogRepository
 import com.whatskids.tv.data.repository.LocalLessonRepository
+import com.whatskids.tv.data.repository.LocalStoryRepository
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.ProfileRules
 import com.whatskids.tv.domain.repository.CatalogRepository
@@ -37,8 +38,12 @@ class ScreenStateTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val logger = RecordingLogger()
-    private val catalogRows =
-        ObserveCatalogRowsUseCase(LocalCatalogRepository(), LocalLessonRepository(), FakeProgressRepository())
+    private val catalogRows = ObserveCatalogRowsUseCase(
+        LocalCatalogRepository(),
+        LocalLessonRepository(),
+        LocalStoryRepository(),
+        FakeProgressRepository(),
+    )
 
     @Test
     fun splashKnowsWhetherAProfileExists() = runTest {
@@ -84,13 +89,13 @@ class ScreenStateTest {
     @Test
     fun comingSoonDescribesTheItemOrSaysNotFound() = runTest {
         assertEquals(
-            ComingSoonUiState.InDevelopment(CatalogId.STORIES, phase = 5),
-            comingSoon("stories", LocalCatalogRepository()),
+            ComingSoonUiState.InDevelopment(CatalogId.CINEMA, phase = 6),
+            comingSoon("cinema", LocalCatalogRepository()),
         )
         assertEquals(ComingSoonUiState.NotFound, comingSoon("tidak-ada", LocalCatalogRepository()))
         assertEquals(
             ComingSoonUiState.NotFound,
-            comingSoon("stories", FakeCatalogRepository(flow { throw IOException("rusak") })),
+            comingSoon("cinema", FakeCatalogRepository(flow { throw IOException("rusak") })),
         )
     }
 

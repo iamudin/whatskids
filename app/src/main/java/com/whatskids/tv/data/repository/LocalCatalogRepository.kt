@@ -16,8 +16,8 @@ class LocalCatalogRepository : CatalogRepository {
         CatalogItem(CatalogId.LEARNING, plannedPhase = null),
         CatalogItem(CatalogId.GAMES, plannedPhase = null),
         CatalogItem(CatalogId.CINEMA, plannedPhase = 6),
-        CatalogItem(CatalogId.STORIES, plannedPhase = 5),
-        CatalogItem(CatalogId.CREATIVE, plannedPhase = 5),
+        CatalogItem(CatalogId.STORIES, plannedPhase = null),
+        CatalogItem(CatalogId.CREATIVE, plannedPhase = null),
         CatalogItem(CatalogId.ACTIVITIES, plannedPhase = 6),
     )
 
@@ -35,15 +35,15 @@ class LocalCatalogRepository : CatalogRepository {
         CatalogItem(CatalogId.VEHICLES, plannedPhase = null),
     )
 
-    private val games = CatalogId.entries
-        .filter { it.kind == CatalogKind.GAME }
+    private val activities = CatalogId.entries
+        .filter { it.kind in setOf(CatalogKind.GAME, CatalogKind.STORY, CatalogKind.COLORING, CatalogKind.STUDIO) }
         .map { CatalogItem(it, plannedPhase = null) }
 
     private val habits = CatalogId.entries
         .filter { it.kind == CatalogKind.HABIT }
         .map { CatalogItem(it, plannedPhase = 6) }
 
-    private val items = sections + topics + games + habits
+    private val items = sections + topics + activities + habits
 
     override fun observeItems(): Flow<List<CatalogItem>> = flowOf(items)
 

@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 4 (Games)**.
+Package: `com.whatskids.tv`. Status: **Phase 5 (Stories & Creative)**.
 
 ## Menjalankan
 
@@ -29,8 +29,10 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 - Home: header, hero, menu utama, rekomendasi sesuai usia, dan kebiasaan baik.
 - Belajar: 11 topik (huruf, angka, menghitung, warna, bentuk, hewan, suara hewan, benda, anggota tubuh,
   kendaraan, bahasa dasar), masing-masing diakhiri kuis pendek tanpa hukuman.
-- Bermain: 8 mini game (tebak gambar, tebak suara, pilih gambar, hitung benda, cocokkan warna dan bentuk,
-  puzzle, kelompokkan). Tanpa batas waktu, nyawa, atau hukuman; setiap permainan selesai memberi satu bintang.
+- Bermain: 9 mini game (tebak gambar, tebak suara, pilih gambar, hitung benda, cocokkan warna dan bentuk,
+  puzzle, kelompokkan, lanjutkan pola). Tanpa batas waktu, nyawa, atau hukuman; setiap permainan selesai memberi satu bintang.
+- Dongeng: 6 cerita asli dua bahasa dengan ilustrasi dan narasi, dilanjutkan dari halaman terakhir.
+- Kreasi: 6 gambar mewarnai, menggambar bebas di kotak 16×10, pola, dan galeri. Karya tersimpan otomatis.
 - Materi tersedia dalam bahasa Indonesia dan Inggris, mengikuti bahasa belajar di profil.
 - Progress per anak, baris Lanjutkan belajar, dan pelajaran yang dilanjutkan dari kartu terakhir.
 - Fokus kembali ke kartu yang sama setelah tombol Back.
@@ -57,6 +59,7 @@ app/src/main/assets/audio/en/   rekaman bahasa Inggris
 |---|---|---|
 | Membacakan kartu | `{topik}_{item}` | `letters_a.mp3`, `sounds_cat.mp3`, `colors_red.mp3` |
 | Pertanyaan kuis | `{topik}_{item}_tanya` | `colors_red_tanya.mp3` |
+| Halaman cerita | `{cerita}_{halaman}` | `story_rabbit_1.mp3` |
 
 Nama topik ada di `CatalogItem.kt`, nama item di `data/local/content/`. Pakai hanya rekaman yang Anda buat
 sendiri atau yang lisensinya mengizinkan. Efek suara di `audio/fx` dibuat khusus untuk proyek ini.

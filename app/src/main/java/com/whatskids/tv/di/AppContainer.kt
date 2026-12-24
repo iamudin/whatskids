@@ -13,13 +13,17 @@ import com.whatskids.tv.core.media.TvNarrator
 import com.whatskids.tv.data.local.content.gameContent
 import com.whatskids.tv.data.repository.LocalCatalogRepository
 import com.whatskids.tv.data.repository.LocalLessonRepository
+import com.whatskids.tv.data.repository.LocalStoryRepository
+import com.whatskids.tv.data.repository.RoomArtworkRepository
 import com.whatskids.tv.data.repository.RoomProfileRepository
 import com.whatskids.tv.data.repository.RoomProgressRepository
 import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.domain.repository.ArtworkRepository
 import com.whatskids.tv.domain.repository.CatalogRepository
 import com.whatskids.tv.domain.repository.LessonRepository
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
+import com.whatskids.tv.domain.repository.StoryRepository
 import com.whatskids.tv.domain.usecase.GameBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +34,8 @@ interface AppContainer {
     val logger: Logger
     val catalogRepository: CatalogRepository
     val lessonRepository: LessonRepository
+    val storyRepository: StoryRepository
+    val artworkRepository: ArtworkRepository
     val profileRepository: ProfileRepository
     val progressRepository: ProgressRepository
     val narrator: Narrator
@@ -50,6 +56,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val catalogRepository: CatalogRepository by lazy { LocalCatalogRepository() }
 
     override val lessonRepository: LessonRepository by lazy { LocalLessonRepository() }
+
+    override val storyRepository: StoryRepository by lazy { LocalStoryRepository() }
+
+    override val artworkRepository: ArtworkRepository by lazy { RoomArtworkRepository(database.artworkDao()) }
 
     override val profileRepository: ProfileRepository by lazy { RoomProfileRepository(database.profileDao()) }
 

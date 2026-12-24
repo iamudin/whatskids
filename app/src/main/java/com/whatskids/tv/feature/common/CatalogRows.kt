@@ -115,6 +115,10 @@ private fun rowTitle(kind: RowKind, nickname: String): String = when (kind) {
     RowKind.MORE_TOPICS -> stringResource(R.string.row_more_topics)
     RowKind.GUESSING_GAME -> stringResource(R.string.row_guessing_games)
     RowKind.MATCHING_GAME -> stringResource(R.string.row_matching_games)
+    RowKind.STORY -> stringResource(R.string.row_stories)
+    RowKind.CALM_STORY -> stringResource(R.string.row_calm_stories)
+    RowKind.COLORING -> stringResource(R.string.row_coloring)
+    RowKind.STUDIO -> stringResource(R.string.row_studio)
     RowKind.HABIT -> stringResource(R.string.row_habits)
 }
 

@@ -1,6 +1,7 @@
 package com.whatskids.tv.feature.choice
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,7 @@ internal fun LessonVisualView(
             modifier = modifier.size(size),
         )
         is LessonVisual.Group -> PictureGroup(visual.pictures, size, modifier)
+        is LessonVisual.Sequence -> PatternSequence(visual.shown, size, modifier)
         is LessonVisual.ColorBlob -> ColorBlob(Color(visual.argb), size, modifier)
     }
 }
@@ -118,6 +120,22 @@ private fun CountGroup(visual: LessonVisual.Count, height: Dp, modifier: Modifie
 private fun PictureGroup(pictures: List<PictureId>, height: Dp, modifier: Modifier) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         pictures.forEach { Image(painterResource(it.drawable()), null, Modifier.size(height * 0.62f)) }
+    }
+}
+
+@Composable
+private fun PatternSequence(shown: List<PictureId>, height: Dp, modifier: Modifier) {
+    val itemSize = height * 0.72f
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        shown.forEach { Image(painterResource(it.drawable()), null, Modifier.size(itemSize)) }
+        Box(
+            modifier = Modifier
+                .size(itemSize)
+                .border(4.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text = "?", style = MaterialTheme.typography.displaySmall)
+        }
     }
 }
 

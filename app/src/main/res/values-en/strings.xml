@@ -109,4 +109,34 @@
     <string name="puzzle_instruction">Which piece fits?</string>
     <string name="browse_error">Oops, this part could not be opened.</string>
     <string name="card_stars_description">%1$d stars</string>
+
+    <string name="game_pattern">Finish the pattern</string>
+    <string name="story_rabbit">Rabbit and the Big Carrot</string>
+    <string name="story_duck">Little Duck Gets Lost</string>
+    <string name="story_bird">Bird Learns to Fly</string>
+    <string name="story_friend">Panda Makes a Friend</string>
+    <string name="story_moon">Good Night, Moon</string>
+    <string name="story_clean">Cat Washes Up</string>
+    <string name="color_fish">Fish</string>
+    <string name="color_house">House</string>
+    <string name="color_car">Car</string>
+    <string name="color_flower">Flower</string>
+    <string name="color_butterfly">Butterfly</string>
+    <string name="color_rocket">Rocket</string>
+    <string name="studio_drawing">Drawing</string>
+    <string name="studio_gallery">My gallery</string>
+    <string name="row_stories">Story time</string>
+    <string name="row_calm_stories">Calm stories</string>
+    <string name="row_coloring">Colouring</string>
+    <string name="row_studio">Make something</string>
+    <string name="story_hint">Press right for the next page</string>
+    <string name="art_hint_coloring">Left and right pick a part, OK paints it, down picks a colour</string>
+    <string name="art_hint_drawing">Arrows move the square, OK draws, down picks a colour</string>
+    <string name="art_eraser">Eraser</string>
+    <string name="art_delete">Delete picture</string>
+    <string name="art_delete_question">Delete this picture?</string>
+    <string name="art_delete_no">No</string>
+    <string name="art_delete_yes">Yes, delete</string>
+    <string name="art_save_failed">Oops, the picture is not saved yet.</string>
+    <string name="gallery_empty">Nothing here yet. Let us colour something!</string>
 </resources>

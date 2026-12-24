@@ -67,6 +67,36 @@ fun CatalogId.visuals(): CardVisuals = when (this) {
         CardVisuals(R.string.game_puzzle, R.drawable.ic_topic_puzzle, WhatsKidsColors.Coral)
     CatalogId.SORT_OBJECTS ->
         CardVisuals(R.string.game_sort_objects, R.drawable.ic_game_sort, WhatsKidsColors.Pink)
+    CatalogId.STORY_RABBIT ->
+        CardVisuals(R.string.story_rabbit, R.drawable.ic_story_carrot, WhatsKidsColors.Mint)
+    CatalogId.STORY_DUCK ->
+        CardVisuals(R.string.story_duck, R.drawable.ic_story_duck, WhatsKidsColors.Sky)
+    CatalogId.STORY_BIRD ->
+        CardVisuals(R.string.story_bird, R.drawable.ic_story_bird, WhatsKidsColors.Sunny)
+    CatalogId.STORY_FRIEND ->
+        CardVisuals(R.string.story_friend, R.drawable.ic_story_friend, WhatsKidsColors.Pink)
+    CatalogId.STORY_MOON ->
+        CardVisuals(R.string.story_moon, R.drawable.ic_story_moon, WhatsKidsColors.Lavender)
+    CatalogId.STORY_CLEAN ->
+        CardVisuals(R.string.story_clean, R.drawable.ic_story_clean, WhatsKidsColors.Coral)
+    CatalogId.COLOR_FISH ->
+        CardVisuals(R.string.color_fish, R.drawable.ic_color_fish, WhatsKidsColors.Sky)
+    CatalogId.COLOR_HOUSE ->
+        CardVisuals(R.string.color_house, R.drawable.ic_color_house, WhatsKidsColors.Mint)
+    CatalogId.COLOR_CAR ->
+        CardVisuals(R.string.color_car, R.drawable.ic_color_car, WhatsKidsColors.Sunny)
+    CatalogId.COLOR_FLOWER ->
+        CardVisuals(R.string.color_flower, R.drawable.ic_color_flower, WhatsKidsColors.Lavender)
+    CatalogId.COLOR_BUTTERFLY ->
+        CardVisuals(R.string.color_butterfly, R.drawable.ic_color_butterfly, WhatsKidsColors.Pink)
+    CatalogId.COLOR_ROCKET ->
+        CardVisuals(R.string.color_rocket, R.drawable.ic_color_rocket, WhatsKidsColors.Coral)
+    CatalogId.PATTERN ->
+        CardVisuals(R.string.game_pattern, R.drawable.ic_create_pattern, WhatsKidsColors.Sky)
+    CatalogId.DRAWING ->
+        CardVisuals(R.string.studio_drawing, R.drawable.ic_create_drawing, WhatsKidsColors.Coral)
+    CatalogId.GALLERY ->
+        CardVisuals(R.string.studio_gallery, R.drawable.ic_create_gallery, WhatsKidsColors.Sunny)
     CatalogId.TIDY_TOYS ->
         CardVisuals(R.string.habit_tidy_toys, R.drawable.ic_habit_tidy_toys, WhatsKidsColors.Mint)
     CatalogId.BRUSH_TEETH ->

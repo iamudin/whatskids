@@ -113,4 +113,34 @@
     <string name="puzzle_instruction">Potongan mana yang pas?</string>
     <string name="browse_error">Ups, bagian ini belum bisa dibuka.</string>
     <string name="card_stars_description">%1$d bintang</string>
+
+    <string name="game_pattern">Lanjutkan pola</string>
+    <string name="story_rabbit">Wortel Besar Kelinci</string>
+    <string name="story_duck">Bebek Kecil Tersesat</string>
+    <string name="story_bird">Burung Belajar Terbang</string>
+    <string name="story_friend">Teman Baru Panda</string>
+    <string name="story_moon">Selamat Tidur, Bulan</string>
+    <string name="story_clean">Tangan Bersih Kucing</string>
+    <string name="color_fish">Ikan</string>
+    <string name="color_house">Rumah</string>
+    <string name="color_car">Mobil</string>
+    <string name="color_flower">Bunga</string>
+    <string name="color_butterfly">Kupu-kupu</string>
+    <string name="color_rocket">Roket</string>
+    <string name="studio_drawing">Menggambar</string>
+    <string name="studio_gallery">Galeri karyaku</string>
+    <string name="row_stories">Cerita seru</string>
+    <string name="row_calm_stories">Cerita tenang</string>
+    <string name="row_coloring">Mewarnai</string>
+    <string name="row_studio">Berkreasi</string>
+    <string name="story_hint">Tekan kanan untuk halaman berikutnya</string>
+    <string name="art_hint_coloring">Kiri dan kanan memilih bagian, OK mewarnai, bawah memilih warna</string>
+    <string name="art_hint_drawing">Panah menggerakkan kotak, OK menggambar, bawah memilih warna</string>
+    <string name="art_eraser">Penghapus</string>
+    <string name="art_delete">Hapus gambar</string>
+    <string name="art_delete_question">Hapus gambar ini?</string>
+    <string name="art_delete_no">Tidak</string>
+    <string name="art_delete_yes">Ya, hapus</string>
+    <string name="art_save_failed">Ups, gambar belum tersimpan.</string>
+    <string name="gallery_empty">Belum ada karya. Yuk, mulai mewarnai!</string>
 </resources>

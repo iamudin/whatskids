@@ -6,13 +6,16 @@ import com.whatskids.tv.core.media.SoundEffect
 import com.whatskids.tv.core.media.SoundEffects
 import com.whatskids.tv.core.media.SpeechLine
 import com.whatskids.tv.domain.model.AgeGroup
+import com.whatskids.tv.domain.model.Artwork
 import com.whatskids.tv.domain.model.Avatar
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.model.ChildProfile
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.LessonProgress
+import com.whatskids.tv.domain.model.NEW_ARTWORK_ID
 import com.whatskids.tv.domain.model.NewChildProfile
+import com.whatskids.tv.domain.repository.ArtworkRepository
 import com.whatskids.tv.domain.repository.CatalogRepository
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
@@ -90,6 +93,26 @@ class FakeProgressRepository(initial: List<LessonProgress> = emptyList()) : Prog
             listOf(edit(old)) + (list - old)
         }
     }
+}
+
+class FakeArtworkRepository : ArtworkRepository {
+
+    private val artworks = MutableStateFlow<List<Artwork>>(emptyList())
+    var failWrites = false
+    val saved: List<Artwork> get() = artworks.value
+
+    override fun observeArtworks(profileId: Long): Flow<List<Artwork>> = artworks
+
+    override suspend fun getArtwork(id: Long): Artwork? = saved.find { it.id == id }
+
+    override suspend fun save(profileId: Long, artwork: Artwork): Long {
+        if (failWrites) throw IOException("penuh")
+        val id = if (artwork.id == NEW_ARTWORK_ID) saved.size + 1L else artwork.id
+        artworks.update { list -> list.filter { it.id != id } + artwork.copy(id = id) }
+        return id
+    }
+
+    override suspend fun delete(id: Long) = artworks.update { list -> list.filter { it.id != id } }
 }
 
 class RecordingNarrator : Narrator {

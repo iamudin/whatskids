@@ -19,6 +19,9 @@ object WhatsKidsColors {
     val Pink = Color(0xFFFF9FC4)
     val Mint = Color(0xFF6BD8AA)
 
+    /** Penunjuk di lembar gambar: tidak ada di palet cat, jadi tidak pernah tersamar. */
+    val Focus = Color(0xFFFF5A1F)
+
     val HeroStart = Color(0xFFC4E6FF)
     val HeroEnd = Color(0xFFE3D9FF)
 }

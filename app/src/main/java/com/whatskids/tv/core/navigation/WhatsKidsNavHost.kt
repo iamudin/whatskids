@@ -19,6 +19,11 @@ import com.whatskids.tv.feature.browse.BrowseViewModel
 import com.whatskids.tv.feature.comingsoon.ComingSoonScreen
 import com.whatskids.tv.feature.comingsoon.ComingSoonViewModel
 import com.whatskids.tv.feature.comingsoon.ParentComingSoonScreen
+import com.whatskids.tv.feature.creative.ArtworkScreen
+import com.whatskids.tv.feature.creative.ArtworkSource
+import com.whatskids.tv.feature.creative.ArtworkViewModel
+import com.whatskids.tv.feature.creative.GalleryScreen
+import com.whatskids.tv.feature.creative.GalleryViewModel
 import com.whatskids.tv.feature.games.GameScreen
 import com.whatskids.tv.feature.games.GameViewModel
 import com.whatskids.tv.feature.home.HomeActions
@@ -32,6 +37,8 @@ import com.whatskids.tv.feature.profile.ProfilesScreen
 import com.whatskids.tv.feature.profile.ProfilesViewModel
 import com.whatskids.tv.feature.splash.SplashScreen
 import com.whatskids.tv.feature.splash.SplashViewModel
+import com.whatskids.tv.feature.stories.StoryScreen
+import com.whatskids.tv.feature.stories.StoryViewModel
 import com.whatskids.tv.feature.welcome.WelcomeScreen
 
 @Composable
@@ -49,6 +56,7 @@ fun WhatsKidsNavHost(
         profileDestinations(container, navController)
         homeDestinations(container, navController)
         activityDestinations(container, navController)
+        storyAndArtDestinations(container, navController)
     }
 }
 
@@ -165,8 +173,36 @@ private fun NavGraphBuilder.activityDestinations(container: AppContainer, navCon
     }
 }
 
+private fun NavGraphBuilder.storyAndArtDestinations(container: AppContainer, navController: NavHostController) {
+    composable<StoryRoute> { entry ->
+        val route = entry.toRoute<StoryRoute>()
+        StoryScreen(
+            viewModel = viewModel(factory = StoryViewModel.factory(route.profileId, route.storyKey, container)),
+            onClose = { navController.close<StoryRoute>() },
+        )
+    }
+    composable<ArtworkRoute> { entry ->
+        val route = entry.toRoute<ArtworkRoute>()
+        val source = ArtworkSource(route.templateKey, route.artworkId)
+        ArtworkScreen(
+            viewModel = viewModel(factory = ArtworkViewModel.factory(route.profileId, source, container)),
+            onClose = { navController.close<ArtworkRoute>() },
+        )
+    }
+    composable<GalleryRoute> { entry ->
+        val profileId = entry.toRoute<GalleryRoute>().profileId
+        GalleryScreen(
+            viewModel = viewModel(
+                factory = GalleryViewModel.factory(profileId, container.artworkRepository, container.logger),
+            ),
+            onOpen = { navController.navigateOnce(ArtworkRoute(profileId, it.template.key, it.id)) },
+            onBack = { navController.close<GalleryRoute>() },
+        )
+    }
+}
+
 private fun AppContainer.catalogRows() =
-    ObserveCatalogRowsUseCase(catalogRepository, lessonRepository, progressRepository)
+    ObserveCatalogRowsUseCase(catalogRepository, lessonRepository, storyRepository, progressRepository)
 
 private fun NavHostController.openItem(profileId: Long, item: CatalogItem) {
     val key = item.id.key
@@ -176,6 +212,10 @@ private fun NavHostController.openItem(profileId: Long, item: CatalogItem) {
             CatalogKind.SECTION -> BrowseRoute(profileId, key)
             CatalogKind.TOPIC -> LessonRoute(profileId, key)
             CatalogKind.GAME -> GameRoute(profileId, key)
+            CatalogKind.STORY -> StoryRoute(profileId, key)
+            CatalogKind.COLORING -> ArtworkRoute(profileId, key)
+            CatalogKind.STUDIO ->
+                if (item.id == CatalogId.GALLERY) GalleryRoute(profileId) else ArtworkRoute(profileId, key)
             CatalogKind.HABIT -> ComingSoonRoute(key)
         }
     }

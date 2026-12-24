@@ -12,6 +12,7 @@ import com.whatskids.tv.domain.model.RowKind
 import com.whatskids.tv.domain.repository.CatalogRepository
 import com.whatskids.tv.domain.repository.LessonRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
+import com.whatskids.tv.domain.repository.StoryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -24,6 +25,7 @@ private val recommendedGames = mapOf(
 )
 private val matchingGames =
     setOf(CatalogId.MATCH_COLOR, CatalogId.MATCH_SHAPE, CatalogId.PUZZLE, CatalogId.SORT_OBJECTS)
+private val calmStories = setOf(CatalogId.STORY_MOON, CatalogId.STORY_CLEAN)
 
 /**
  * Menyusun baris kartu sesuai usia dan aktivitas anak. Semua kartu berasal dari katalog
@@ -32,6 +34,7 @@ private val matchingGames =
 class ObserveCatalogRowsUseCase(
     private val catalog: CatalogRepository,
     private val lessons: LessonRepository,
+    private val stories: StoryRepository,
     private val progress: ProgressRepository,
 ) {
 
@@ -51,6 +54,8 @@ class ObserveCatalogRowsUseCase(
         when (section) {
             CatalogId.LEARNING -> learningRows(playable, profile)
             CatalogId.GAMES -> gameRows(playable)
+            CatalogId.STORIES -> storyRows(playable)
+            CatalogId.CREATIVE -> creativeRows(playable)
             else -> emptyList()
         }
     }
@@ -67,6 +72,19 @@ class ObserveCatalogRowsUseCase(
         return listOf(CatalogRow(RowKind.GUESSING_GAME, guessing), CatalogRow(RowKind.MATCHING_GAME, matching))
     }
 
+    private fun storyRows(cards: List<CatalogCard>): List<CatalogRow> {
+        val (calm, adventures) = cards.ofKind(CatalogKind.STORY).partition { it.item.id in calmStories }
+        return listOf(CatalogRow(RowKind.STORY, adventures), CatalogRow(RowKind.CALM_STORY, calm))
+    }
+
+    private fun creativeRows(cards: List<CatalogCard>) = listOf(
+        CatalogRow(RowKind.COLORING, cards.ofKind(CatalogKind.COLORING)),
+        CatalogRow(
+            RowKind.STUDIO,
+            cards.ofKind(CatalogKind.STUDIO) + cards.filter { it.item.id == CatalogId.PATTERN },
+        ),
+    )
+
     private fun rows(
         profile: ChildProfile,
         build: (cards: List<CatalogCard>, recent: List<CatalogCard>) -> List<CatalogRow>,
@@ -77,11 +95,11 @@ class ObserveCatalogRowsUseCase(
             build(cards, recent).filter { it.cards.isNotEmpty() }
         }
 
-    /** Hanya pelajaran yang punya garis kemajuan; permainan cukup menampilkan bintang. */
+    /** Pelajaran dan cerita punya garis kemajuan; permainan cukup menampilkan bintang. */
     private suspend fun card(item: CatalogItem, played: LessonProgress?): CatalogCard {
         if (played == null) return CatalogCard(item)
-        val lesson = lessons.getLesson(item.id)
-        return CatalogCard(item, lesson?.let { played.fraction(it.items.size) }, played.completions)
+        val length = lessons.getLesson(item.id)?.items?.size ?: stories.getStory(item.id)?.pages?.size
+        return CatalogCard(item, length?.let(played::fraction), played.completions)
     }
 
     private fun List<CatalogCard>.recommendedGames(profile: ChildProfile) =

@@ -13,6 +13,9 @@ import com.whatskids.tv.domain.model.PuzzleBoard
 import com.whatskids.tv.domain.model.PuzzleScene
 import kotlin.random.Random
 
+/** Enam gambar: lima terlihat dan satu ditebak. */
+private const val PATTERN_LENGTH = 6
+
 /** Menyusun soal acak untuk setiap mini game, dengan tingkat kesulitan sesuai usia. */
 class GameBuilder(
     private val content: GameContent,
@@ -36,6 +39,7 @@ class GameBuilder(
             CatalogId.COUNT_OBJECTS -> counting(difficulty)
             CatalogId.SORT_OBJECTS -> sorting(difficulty)
             CatalogId.PICK_PICTURE -> picking(difficulty)
+            CatalogId.PATTERN -> patterns(difficulty)
             else -> emptyList()
         }
     }
@@ -135,6 +139,24 @@ class GameBuilder(
             options = (others + target).shuffled(random).map(::pictureOption),
             answerId = target.name,
         )
+    }
+
+    /** Anak kecil mendapat pola AB saja; anak besar juga AAB dan ABC. */
+    private fun patterns(level: Difficulty): List<ChoiceRound> {
+        val units = if (level.options == 2) listOf("AB") else listOf("AB", "AAB", "ABC")
+        return List(level.rounds) { turn ->
+            val pictures = content.shapes.shuffled(random).take(3)
+            val unit = units[turn % units.size].map { pictures[it - 'A'] }
+            val sequence = List(PATTERN_LENGTH) { unit[it % unit.size] }
+            val target = sequence.last()
+            val others = (unit.distinct() - target + (pictures - unit.toSet())).take(level.options - 1)
+            ChoiceRound(
+                prompt = LocalizedText("Apa berikutnya?", "What comes next?"),
+                options = (others + target).shuffled(random).map(::pictureOption),
+                answerId = target.name,
+                promptVisual = LessonVisual.Sequence(sequence.dropLast(1)),
+            )
+        }
     }
 
     private fun pictureOptions(target: PictureId, pool: List<PictureId>, level: Difficulty) =
