@@ -40,9 +40,13 @@ data class ArtworkRoute(val profileId: Long, val templateKey: String, val artwor
 @Serializable
 data class GalleryRoute(val profileId: Long)
 
-/** [itemKey] berisi CatalogId.key. */
+/** [videoKey] berisi CatalogId.key. */
 @Serializable
-data class ComingSoonRoute(val itemKey: String)
+data class VideoRoute(val profileId: Long, val videoKey: String)
+
+/** [routineKey] berisi CatalogId.key. */
+@Serializable
+data class MoveRoute(val profileId: Long, val routineKey: String)
 
 @Serializable
 data object ParentRoute

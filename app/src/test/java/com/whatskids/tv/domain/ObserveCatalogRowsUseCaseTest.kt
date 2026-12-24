@@ -1,20 +1,22 @@
 package com.whatskids.tv.domain
 
 import com.whatskids.tv.data.repository.LocalCatalogRepository
-import com.whatskids.tv.data.repository.LocalLessonRepository
-import com.whatskids.tv.data.repository.LocalStoryRepository
 import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.CatalogRow
+import com.whatskids.tv.domain.model.HabitCheck
 import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.domain.model.RowKind
+import com.whatskids.tv.domain.model.VideoProgress
 import com.whatskids.tv.domain.usecase.ObserveCatalogRowsUseCase
-import com.whatskids.tv.testing.FakeProgressRepository
+import com.whatskids.tv.testing.FakeHabitRepository
+import com.whatskids.tv.testing.catalogSources
 import com.whatskids.tv.testing.childProfile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,7 +59,6 @@ class ObserveCatalogRowsUseCaseTest {
 
         assertEquals(listOf(RowKind.TOPIC, RowKind.MORE_TOPICS), rows.map { it.kind })
         assertEquals(all.size, all.map { it.id }.toSet().size)
-        assertTrue(all.all { it.plannedPhase == null })
         assertTrue(CatalogId.LETTERS in rows.ids(RowKind.MORE_TOPICS))
     }
 
@@ -73,22 +74,68 @@ class ObserveCatalogRowsUseCaseTest {
     }
 
     @Test
-    fun everySectionThatClaimsToBeReadyHasCards() = runTest {
-        val ready = LocalCatalogRepository().observeItems().first()
-            .filter { it.id.kind == CatalogKind.SECTION && it.plannedPhase == null }
+    fun everySectionHasCards() = runTest {
+        val sections = LocalCatalogRepository().observeItems().first()
+            .filter { it.id.kind == CatalogKind.SECTION }
 
-        ready.forEach { section ->
+        sections.forEach { section ->
             val rows = useCase().section(section.id, young).first()
             assertTrue("${section.id} kosong", rows.isNotEmpty())
         }
     }
 
-    private fun useCase(vararg progress: LessonProgress) = ObserveCatalogRowsUseCase(
-        LocalCatalogRepository(),
-        LocalLessonRepository(),
-        LocalStoryRepository(),
-        FakeProgressRepository(progress.toList()),
-    )
+    @Test
+    fun continueRowMixesLessonsAndVideosByTime() = runTest {
+        val rows = ObserveCatalogRowsUseCase(
+            catalogSources(
+                progress = listOf(
+                    LessonProgress(CatalogId.COLORS, 1, 2, 0, updatedAt = 30),
+                    LessonProgress(CatalogId.SHAPES, 1, 2, 0, updatedAt = 10),
+                ),
+                videos = listOf(
+                    VideoProgress(CatalogId.VIDEO_COUNT, 15_000, 30_000, false, 0, updatedAt = 20),
+                    // Hanya disukai, belum pernah ditonton.
+                    VideoProgress(CatalogId.VIDEO_COLORS, 0, 0, true, 0),
+                ),
+            ),
+        ).home(young).first()
+
+        assertEquals(listOf(CatalogId.COLORS, CatalogId.VIDEO_COUNT, CatalogId.SHAPES), rows.ids(RowKind.CONTINUE))
+    }
+
+    @Test
+    fun favoriteVideosComeFirstAndAppearOnlyWhenTheyExist() = runTest {
+        val favorite = VideoProgress(CatalogId.VIDEO_BEDTIME, 0, 0, isFavorite = true, completions = 0)
+        val without = useCase().section(CatalogId.CINEMA, young).first()
+        val with = ObserveCatalogRowsUseCase(catalogSources(videos = listOf(favorite)))
+            .section(CatalogId.CINEMA, young).first()
+
+        assertTrue(without.none { it.kind == RowKind.FAVORITE_VIDEO })
+        assertEquals(RowKind.FAVORITE_VIDEO, with.first().kind)
+        assertEquals(listOf(CatalogId.VIDEO_BEDTIME), with.ids(RowKind.FAVORITE_VIDEO))
+    }
+
+    @Test
+    fun habitsAreMarkedDoneOnlyForToday() = runTest {
+        val today = FakeHabitRepository.TODAY
+        val rows = ObserveCatalogRowsUseCase(
+            catalogSources(
+                habits = listOf(
+                    HabitCheck(CatalogId.WASH_HANDS, today),
+                    HabitCheck(CatalogId.WASH_HANDS, today - 1),
+                    HabitCheck(CatalogId.MAKE_BED, today - 1),
+                ),
+            ),
+        ).home(young).first()
+
+        val cards = rows.single { it.kind == RowKind.HABIT }.cards.associateBy { it.item.id }
+        assertTrue(cards.getValue(CatalogId.WASH_HANDS).isDoneToday)
+        assertEquals(2, cards.getValue(CatalogId.WASH_HANDS).stars)
+        assertFalse(cards.getValue(CatalogId.MAKE_BED).isDoneToday)
+    }
+
+    private fun useCase(vararg progress: LessonProgress) =
+        ObserveCatalogRowsUseCase(catalogSources(progress = progress.toList()))
 
     private fun List<CatalogRow>.ids(kind: RowKind) = single { it.kind == kind }.cards.map { it.item.id }
 }

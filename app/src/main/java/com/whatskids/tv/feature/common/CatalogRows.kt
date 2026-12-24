@@ -97,6 +97,7 @@ private fun CardRow(
                     onFocused = { focus.onFocused(tag) },
                     progress = card.progress,
                     stars = card.stars,
+                    isDone = card.isDoneToday,
                     modifier = Modifier
                         .size(width = 184.dp, height = 164.dp)
                         .testTag(tag)
@@ -119,9 +120,16 @@ private fun rowTitle(kind: RowKind, nickname: String): String = when (kind) {
     RowKind.CALM_STORY -> stringResource(R.string.row_calm_stories)
     RowKind.COLORING -> stringResource(R.string.row_coloring)
     RowKind.STUDIO -> stringResource(R.string.row_studio)
+    RowKind.FAVORITE_VIDEO -> stringResource(R.string.row_favorite_videos)
+    RowKind.LEARNING_VIDEO -> stringResource(R.string.row_learning_videos)
+    RowKind.CALM_VIDEO -> stringResource(R.string.row_calm_videos)
+    RowKind.MOVE -> stringResource(R.string.row_move)
     RowKind.HABIT -> stringResource(R.string.row_habits)
 }
 
-/** Topik yang sama bisa muncul di dua baris, jadi baris Lanjutkan memakai awalan sendiri. */
-fun catalogCardTag(kind: RowKind, id: CatalogId): String =
-    if (kind == RowKind.CONTINUE) "continue_${id.key}" else "card_${id.key}"
+/** Kartu yang sama bisa muncul di dua baris, jadi baris Lanjutkan dan Kesukaan memakai awalan sendiri. */
+fun catalogCardTag(kind: RowKind, id: CatalogId): String = when (kind) {
+    RowKind.CONTINUE -> "continue_${id.key}"
+    RowKind.FAVORITE_VIDEO -> "favorite_${id.key}"
+    else -> "card_${id.key}"
+}

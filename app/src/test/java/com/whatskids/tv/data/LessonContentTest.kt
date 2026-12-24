@@ -62,7 +62,7 @@ class LessonContentTest {
     }
 
     private suspend fun playableTopics() = LocalCatalogRepository().observeItems().first()
-        .filter { it.id.kind == CatalogKind.TOPIC && it.plannedPhase == null }
+        .filter { it.id.kind == CatalogKind.TOPIC }
         .map { it.id }
 
     private suspend fun allLessons(): List<Lesson> = playableTopics().mapNotNull { lessons.getLesson(it) }

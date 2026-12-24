@@ -9,10 +9,12 @@ import com.whatskids.tv.core.common.Logger
 import com.whatskids.tv.core.media.SpeechLine
 import com.whatskids.tv.di.AppContainer
 import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.ChildProfile
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.Story
 import com.whatskids.tv.domain.model.StoryPage
+import com.whatskids.tv.domain.repository.HabitRepository
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
 import com.whatskids.tv.domain.repository.StoryRepository
@@ -37,21 +39,27 @@ sealed interface StoryUiState {
         val language: LearningLanguage,
     ) : StoryUiState
 
+    /** Panduan kebiasaan diakhiri dengan pertanyaan, bukan langsung dianggap selesai. */
+    data class AskHabit(val habit: CatalogId) : StoryUiState
+
     data class Finished(val story: CatalogId, val nickname: String) : StoryUiState
 }
 
-/** Membacakan cerita halaman demi halaman dan mengingat halaman terakhir. */
+/** Membacakan cerita atau panduan kebiasaan halaman demi halaman. Cerita mengingat halaman terakhir. */
 class StoryViewModel(
     private val profileId: Long,
     private val storyKey: String,
     private val profiles: ProfileRepository,
     private val stories: StoryRepository,
     private val progress: ProgressRepository,
+    private val habits: HabitRepository,
     private val audio: ActivityAudio,
     private val logger: Logger,
 ) : ViewModel() {
 
-    private class Session(val profile: ChildProfile, val story: Story)
+    private class Session(val profile: ChildProfile, val story: Story) {
+        val isHabit: Boolean = story.id.kind == CatalogKind.HABIT
+    }
 
     private var session: Session? = null
 
@@ -68,7 +76,11 @@ class StoryViewModel(
 
     fun onNext() {
         val state = _uiState.value as? StoryUiState.Reading ?: return
-        if (state.index < state.total - 1) showPage(state.index + 1) else finish()
+        when {
+            state.index < state.total - 1 -> showPage(state.index + 1)
+            session?.isHabit == true -> _uiState.value = StoryUiState.AskHabit(state.story)
+            else -> finish()
+        }
     }
 
     fun onPrevious() {
@@ -79,6 +91,8 @@ class StoryViewModel(
     fun onRepeat() {
         (_uiState.value as? StoryUiState.Reading)?.let(::read)
     }
+
+    fun onHabitDone() = finish()
 
     fun onReadAgain() = showPage(0)
 
@@ -117,7 +131,7 @@ class StoryViewModel(
         )
         _uiState.value = state
         read(state)
-        save { recordSeen(profileId, session.story.id, index) }
+        if (!session.isHabit) save { progress.recordSeen(profileId, session.story.id, index) }
     }
 
     private fun read(state: StoryUiState.Reading) = audio.narrator.speak(
@@ -134,13 +148,19 @@ class StoryViewModel(
         val session = session ?: return
         _uiState.value = StoryUiState.Finished(session.story.id, session.profile.nickname)
         audio.celebrate(session.profile.language)
-        save { recordCompleted(profileId, session.story.id) }
+        save {
+            if (session.isHabit) {
+                habits.check(profileId, session.story.id)
+            } else {
+                progress.recordCompleted(profileId, session.story.id)
+            }
+        }
     }
 
-    private fun save(block: suspend ProgressRepository.() -> Unit) {
+    private fun save(block: suspend () -> Unit) {
         viewModelScope.launch {
             try {
-                progress.block()
+                block()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (cause: Exception) {
@@ -159,6 +179,7 @@ class StoryViewModel(
                         profiles = container.profileRepository,
                         stories = container.storyRepository,
                         progress = container.progressRepository,
+                        habits = container.habitRepository,
                         audio = ActivityAudio(container.narrator, container.soundEffects),
                         logger = container.logger,
                     )

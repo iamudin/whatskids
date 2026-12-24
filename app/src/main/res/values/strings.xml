@@ -79,10 +79,8 @@
     <string name="habit_polite_words">Bilang tolong dan maaf</string>
     <string name="habit_routine">Rutinitas pagi dan malam</string>
 
-    <string name="coming_soon_body">Bimo sedang menyiapkan bagian ini.</string>
     <string name="coming_soon_parent_body">Pengaturan untuk orang tua sedang disiapkan.</string>
     <string name="coming_soon_phase">Hadir di Phase %1$d</string>
-    <string name="coming_soon_not_found">Halaman ini tidak ditemukan.</string>
 
     <string name="action_back">Kembali</string>
 
@@ -143,4 +141,35 @@
     <string name="art_delete_yes">Ya, hapus</string>
     <string name="art_save_failed">Ups, gambar belum tersimpan.</string>
     <string name="gallery_empty">Belum ada karya. Yuk, mulai mewarnai!</string>
+
+    <string name="video_count">Berhitung 1 sampai 10</string>
+    <string name="video_alphabet">Huruf A sampai Z</string>
+    <string name="video_colors">Warna-warni Bimo</string>
+    <string name="video_animals">Parade hewan</string>
+    <string name="video_wash_hands">Cuci tangan, yuk!</string>
+    <string name="video_bedtime">Malam yang tenang</string>
+    <string name="move_warmup">Senam pagi</string>
+    <string name="move_dance">Menari bersama Bimo</string>
+    <string name="move_animals">Gerakan hewan</string>
+    <string name="move_follow">Ikuti Bimo</string>
+    <string name="move_together">Bersama ayah dan ibu</string>
+    <string name="row_favorite_videos">Video kesukaanku</string>
+    <string name="row_learning_videos">Belajar sambil menonton</string>
+    <string name="row_calm_videos">Kebiasaan baik dan santai</string>
+    <string name="row_move">Bergerak bersama Bimo</string>
+    <string name="player_play">Putar</string>
+    <string name="player_pause">Jeda</string>
+    <string name="player_rewind">Mundur 10 detik</string>
+    <string name="player_forward">Maju 10 detik</string>
+    <string name="player_subtitles_on">Nyalakan teks</string>
+    <string name="player_subtitles_off">Matikan teks</string>
+    <string name="player_favorite_add">Tambah ke kesukaan</string>
+    <string name="player_favorite_remove">Hapus dari kesukaan</string>
+    <string name="player_error">Ups, video ini belum bisa diputar.</string>
+    <string name="move_paused">Istirahat dulu</string>
+    <string name="move_hint">OK untuk jeda, kanan untuk gerakan berikutnya</string>
+    <string name="habit_question">Sudah melakukannya hari ini?</string>
+    <string name="habit_done">Sudah!</string>
+    <string name="habit_later">Nanti saja</string>
+    <string name="habit_done_description">Sudah dilakukan hari ini</string>
 </resources>

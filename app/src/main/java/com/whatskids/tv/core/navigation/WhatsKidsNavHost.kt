@@ -13,11 +13,14 @@ import com.whatskids.tv.di.AppContainer
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.model.CatalogKind
+import com.whatskids.tv.domain.usecase.CatalogSources
 import com.whatskids.tv.domain.usecase.ObserveCatalogRowsUseCase
+import com.whatskids.tv.feature.activities.MoveScreen
+import com.whatskids.tv.feature.activities.MoveViewModel
 import com.whatskids.tv.feature.browse.BrowseScreen
 import com.whatskids.tv.feature.browse.BrowseViewModel
-import com.whatskids.tv.feature.comingsoon.ComingSoonScreen
-import com.whatskids.tv.feature.comingsoon.ComingSoonViewModel
+import com.whatskids.tv.feature.cinema.VideoScreen
+import com.whatskids.tv.feature.cinema.VideoViewModel
 import com.whatskids.tv.feature.comingsoon.ParentComingSoonScreen
 import com.whatskids.tv.feature.creative.ArtworkScreen
 import com.whatskids.tv.feature.creative.ArtworkSource
@@ -57,6 +60,7 @@ fun WhatsKidsNavHost(
         homeDestinations(container, navController)
         activityDestinations(container, navController)
         storyAndArtDestinations(container, navController)
+        videoAndMoveDestinations(container, navController)
     }
 }
 
@@ -119,18 +123,6 @@ private fun NavGraphBuilder.homeDestinations(container: AppContainer, navControl
                 onSwitchProfile = { navController.popBackStack(ProfilesRoute, inclusive = false) },
                 onOpenParentMode = { navController.navigateOnce(ParentRoute) },
             ),
-        )
-    }
-    composable<ComingSoonRoute> { entry ->
-        ComingSoonScreen(
-            viewModel = viewModel(
-                factory = ComingSoonViewModel.factory(
-                    itemKey = entry.toRoute<ComingSoonRoute>().itemKey,
-                    catalog = container.catalogRepository,
-                    logger = container.logger,
-                ),
-            ),
-            onBack = { navController.close<ComingSoonRoute>() },
         )
     }
     composable<ParentRoute> {
@@ -201,23 +193,46 @@ private fun NavGraphBuilder.storyAndArtDestinations(container: AppContainer, nav
     }
 }
 
-private fun AppContainer.catalogRows() =
-    ObserveCatalogRowsUseCase(catalogRepository, lessonRepository, storyRepository, progressRepository)
+private fun NavGraphBuilder.videoAndMoveDestinations(container: AppContainer, navController: NavHostController) {
+    composable<VideoRoute> { entry ->
+        val route = entry.toRoute<VideoRoute>()
+        VideoScreen(
+            viewModel = viewModel(factory = VideoViewModel.factory(route.profileId, route.videoKey, container)),
+            onClose = { navController.close<VideoRoute>() },
+        )
+    }
+    composable<MoveRoute> { entry ->
+        val route = entry.toRoute<MoveRoute>()
+        MoveScreen(
+            viewModel = viewModel(factory = MoveViewModel.factory(route.profileId, route.routineKey, container)),
+            onClose = { navController.close<MoveRoute>() },
+        )
+    }
+}
+
+private fun AppContainer.catalogRows() = ObserveCatalogRowsUseCase(
+    CatalogSources(
+        catalog = catalogRepository,
+        lessons = lessonRepository,
+        stories = storyRepository,
+        progress = progressRepository,
+        videos = videoHistoryRepository,
+        habits = habitRepository,
+    ),
+)
 
 private fun NavHostController.openItem(profileId: Long, item: CatalogItem) {
     val key = item.id.key
-    val route: Any = when {
-        item.plannedPhase != null -> ComingSoonRoute(key)
-        else -> when (item.id.kind) {
-            CatalogKind.SECTION -> BrowseRoute(profileId, key)
-            CatalogKind.TOPIC -> LessonRoute(profileId, key)
-            CatalogKind.GAME -> GameRoute(profileId, key)
-            CatalogKind.STORY -> StoryRoute(profileId, key)
-            CatalogKind.COLORING -> ArtworkRoute(profileId, key)
-            CatalogKind.STUDIO ->
-                if (item.id == CatalogId.GALLERY) GalleryRoute(profileId) else ArtworkRoute(profileId, key)
-            CatalogKind.HABIT -> ComingSoonRoute(key)
-        }
+    val route: Any = when (item.id.kind) {
+        CatalogKind.SECTION -> BrowseRoute(profileId, key)
+        CatalogKind.TOPIC -> LessonRoute(profileId, key)
+        CatalogKind.GAME -> GameRoute(profileId, key)
+        CatalogKind.STORY, CatalogKind.HABIT -> StoryRoute(profileId, key)
+        CatalogKind.COLORING -> ArtworkRoute(profileId, key)
+        CatalogKind.STUDIO ->
+            if (item.id == CatalogId.GALLERY) GalleryRoute(profileId) else ArtworkRoute(profileId, key)
+        CatalogKind.VIDEO -> VideoRoute(profileId, key)
+        CatalogKind.MOVE -> MoveRoute(profileId, key)
     }
     navigateOnce(route)
 }
