@@ -25,6 +25,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -41,6 +43,7 @@ import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
 import com.whatskids.tv.feature.common.ActivityNotFound
 import com.whatskids.tv.feature.common.ActivityTestTags
 import com.whatskids.tv.feature.common.FinishedContent
+import com.whatskids.tv.feature.common.visuals
 
 @Composable
 fun VideoScreen(viewModel: VideoViewModel, onClose: () -> Unit) {
@@ -91,16 +94,23 @@ private fun WatchingContent(state: VideoUiState.Watching, viewModel: VideoViewMo
                 .fillMaxSize()
                 .onPreviewKeyEvent { event -> handleKey(event, state.areControlsVisible, viewModel) },
         ) {
-            AndroidView(
-                factory = { context -> SurfaceView(context).also(viewModel::attach) },
-                onRelease = viewModel::detach,
+            // Fokus dipegang pembungkusnya: SurfaceView sendiri tidak terbaca oleh TalkBack.
+            val videoLabel = stringResource(state.video.visuals().titleRes)
+            Box(
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .aspectRatio(state.playback.aspectRatio)
+                    .fillMaxSize()
                     .testTag(VideoTestTags.VIDEO)
+                    .semantics { contentDescription = videoLabel }
                     .focusRequester(videoFocus)
                     .focusable(enabled = !state.areControlsVisible),
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                AndroidView(
+                    factory = { context -> SurfaceView(context).also(viewModel::attach) },
+                    onRelease = viewModel::detach,
+                    modifier = Modifier.aspectRatio(state.playback.aspectRatio),
+                )
+            }
             state.playback.subtitle?.let { Subtitle(it, isRaised = state.areControlsVisible) }
             if (state.areControlsVisible) {
                 PlayerControls(state, viewModel, Modifier.align(Alignment.BottomCenter))

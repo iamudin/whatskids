@@ -35,6 +35,8 @@ class VideoAndMoveFlowTest {
 
         remote.assertFocused(VideoTestTags.PLAY)
         awaitVideo("video berjalan") { it.positionMs > 0 }
+        // Tanpa disentuh, kontrol menghilang dan fokus pindah ke video. Tombol apa pun memunculkannya.
+        remote.assertFocused(VideoTestTags.VIDEO).up().assertFocused(VideoTestTags.PLAY)
         remote.right().assertFocused(VideoTestTags.FORWARD).ok()
         remote.right().assertFocused(VideoTestTags.SUBTITLES).ok()
         remote.awaitAny(VideoTestTags.SUBTITLE)
@@ -42,7 +44,6 @@ class VideoAndMoveFlowTest {
         remote.right().assertFocused(VideoTestTags.FAVORITE).ok()
         awaitVideo("jadi kesukaan") { it.isFavorite }
 
-        // Tanpa disentuh, kontrol menghilang dan fokus kembali ke video.
         remote.assertFocused(VideoTestTags.VIDEO)
         remote.ok().assertFocused(VideoTestTags.PLAY).assertDescription("Putar")
         remote.back()
@@ -57,8 +58,9 @@ class VideoAndMoveFlowTest {
         app.openSection(CatalogId.CINEMA)
         remote.assertFocused(app.card(CatalogId.VIDEO_COUNT)).ok().assertFocused(VideoTestTags.PLAY)
         awaitVideo("video berjalan") { it.positionMs > 0 }
+        remote.assertFocused(VideoTestTags.VIDEO).up().assertFocused(VideoTestTags.PLAY)
         remote.right().assertFocused(VideoTestTags.FORWARD)
-        repeat(4) { remote.ok() }
+        repeat(3) { remote.ok() }
         remote.assertFocused(ActivityTestTags.DONE).assertText("Hebat, Budi!")
         awaitVideo("tercatat selesai") { it.completions == 1 }
     }
