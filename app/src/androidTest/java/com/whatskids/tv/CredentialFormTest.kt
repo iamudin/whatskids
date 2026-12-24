@@ -37,13 +37,13 @@ class CredentialFormTest {
         remote.up().assertFocused(KeyboardTestTags.CASE).ok()
         remote.up().assertFocused(key('Z')).ok().assertText("•|").capture("58-akun")
         remote.down().assertFocused(KeyboardTestTags.CASE).right().assertFocused(KeyboardTestTags.SYMBOLS).ok()
-        remote.up().up().assertFocused(key('_')).ok().assertText("••|")
+        remote.up().up().assertFocused(key('@')).ok().assertText("••|")
 
         remote.down().down().assertFocused(KeyboardTestTags.SYMBOLS).down().assertFocused(CredentialTestTags.SUBMIT)
-        remote.right().assertFocused(CredentialTestTags.SHOW).ok().assertText("Z_|").capture("59-simbol")
+        remote.right().assertFocused(CredentialTestTags.SHOW).ok().assertText("Z@|").capture("59-simbol")
         remote.left().assertFocused(CredentialTestTags.SUBMIT).ok()
         remote.assertFocused(CredentialTestTags.SUBMIT)
-        assertEquals("qw" to "Z_", submitted)
+        assertEquals("qw" to "Z@", submitted)
     }
 
     @Test
