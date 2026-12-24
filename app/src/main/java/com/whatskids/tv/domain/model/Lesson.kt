@@ -18,8 +18,14 @@ sealed interface LessonVisual {
     /** Lambang angka, misalnya "7". */
     data class Number(val value: Int) : LessonVisual
 
-    /** Sejumlah bintang untuk dihitung. */
-    data class Count(val value: Int) : LessonVisual
+    /** Sejumlah benda yang sama untuk dihitung. */
+    data class Count(val value: Int, val picture: PictureId = PictureId.STAR) : LessonVisual
+
+    /** Bayangan gelap dari sebuah gambar. */
+    data class Silhouette(val picture: PictureId) : LessonVisual
+
+    /** Beberapa gambar yang mewakili satu kelompok. */
+    data class Group(val pictures: List<PictureId>) : LessonVisual
 
     data class ColorBlob(val argb: Long) : LessonVisual
 }

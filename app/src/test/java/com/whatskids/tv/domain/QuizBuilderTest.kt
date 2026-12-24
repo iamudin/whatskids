@@ -4,6 +4,7 @@ import com.whatskids.tv.data.repository.LocalLessonRepository
 import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.QuizBuilder
+import com.whatskids.tv.testing.assertAnswerable
 import kotlin.random.Random
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -24,14 +25,11 @@ class QuizBuilderTest {
     }
 
     @Test
-    fun everyQuestionCanBeAnsweredAndNeverRepeats() = runTest {
+    fun everyRoundCanBeAnsweredAndNeverRepeats() = runTest {
         repeat(200) { seed ->
             val quiz = questions(seed, AgeGroup.FOUR_TO_FIVE)
-            assertEquals(quiz.size, quiz.map { it.target.id }.toSet().size)
-            quiz.forEach { question ->
-                assertTrue(question.target in question.options)
-                assertEquals(question.options.size, question.options.map { it.id }.toSet().size)
-            }
+            assertEquals(quiz.size, quiz.map { it.answerId }.toSet().size)
+            quiz.forEach(::assertAnswerable)
         }
     }
 

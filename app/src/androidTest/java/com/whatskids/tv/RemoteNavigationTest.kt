@@ -104,7 +104,7 @@ class RemoteNavigationTest {
         remote.assertCircleNotClipped(HomeTestTags.PROFILE)
         val topics = listOf(
             CatalogId.COLORS, CatalogId.SHAPES, CatalogId.SOUNDS, CatalogId.ANIMALS, CatalogId.OBJECTS,
-            CatalogId.BODY, CatalogId.VEHICLES,
+            CatalogId.BODY, CatalogId.VEHICLES, CatalogId.GUESS_SOUND,
         )
         listOf(cards(CatalogKind.SECTION), topics.map(::homeCard), cards(CatalogKind.HABIT))
             .forEachIndexed { index, row ->

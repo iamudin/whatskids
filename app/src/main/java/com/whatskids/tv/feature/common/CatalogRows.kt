@@ -96,6 +96,7 @@ private fun CardRow(
                     onClick = { onOpenItem(card.item) },
                     onFocused = { focus.onFocused(tag) },
                     progress = card.progress,
+                    stars = card.stars,
                     modifier = Modifier
                         .size(width = 184.dp, height = 164.dp)
                         .testTag(tag)
@@ -112,6 +113,8 @@ private fun rowTitle(kind: RowKind, nickname: String): String = when (kind) {
     RowKind.CONTINUE -> stringResource(R.string.row_continue)
     RowKind.TOPIC -> stringResource(R.string.row_topics, nickname)
     RowKind.MORE_TOPICS -> stringResource(R.string.row_more_topics)
+    RowKind.GUESSING_GAME -> stringResource(R.string.row_guessing_games)
+    RowKind.MATCHING_GAME -> stringResource(R.string.row_matching_games)
     RowKind.HABIT -> stringResource(R.string.row_habits)
 }
 

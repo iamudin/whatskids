@@ -1,4 +1,4 @@
-package com.whatskids.tv.feature.lesson
+package com.whatskids.tv.feature.common
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -19,16 +19,18 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.whatskids.tv.R
 import com.whatskids.tv.core.designsystem.component.WkButton
+import com.whatskids.tv.core.designsystem.component.WkMessageWithAction
 import com.whatskids.tv.core.designsystem.component.rememberInitialFocusRequester
 import com.whatskids.tv.core.designsystem.theme.WhatsKidsDimens
-import com.whatskids.tv.feature.common.visuals
+import com.whatskids.tv.domain.model.CatalogId
 
 private const val STAR_COUNT = 3
 
 /** Setiap anak yang sampai di sini mendapat tiga bintang, berapa pun percobaannya. */
 @Composable
 internal fun FinishedContent(
-    state: LessonUiState.Finished,
+    activity: CatalogId,
+    nickname: String,
     onPlayAgain: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -50,13 +52,13 @@ internal fun FinishedContent(
                 }
             }
             Text(
-                text = stringResource(R.string.lesson_finished_title, state.nickname),
+                text = stringResource(R.string.lesson_finished_title, nickname),
                 style = MaterialTheme.typography.displayMedium,
             )
             Text(
                 text = stringResource(
                     R.string.lesson_finished_body,
-                    stringResource(state.topic.visuals().titleRes),
+                    stringResource(activity.visuals().titleRes),
                 ),
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -68,15 +70,32 @@ internal fun FinishedContent(
                     text = stringResource(R.string.lesson_done),
                     onClick = onClose,
                     modifier = Modifier
-                        .testTag(LessonTestTags.DONE)
+                        .testTag(ActivityTestTags.DONE)
                         .focusRequester(rememberInitialFocusRequester()),
                 )
                 WkButton(
                     text = stringResource(R.string.lesson_again),
                     onClick = onPlayAgain,
-                    modifier = Modifier.testTag(LessonTestTags.AGAIN),
+                    modifier = Modifier.testTag(ActivityTestTags.AGAIN),
                 )
             }
         }
     }
+}
+
+/** Aktivitas yang tidak dikenali, misalnya karena profilnya sudah dihapus. */
+@Composable
+internal fun ActivityNotFound(onClose: () -> Unit, modifier: Modifier = Modifier) {
+    WkMessageWithAction(
+        text = stringResource(R.string.browse_error),
+        action = stringResource(R.string.action_back),
+        onAction = onClose,
+        actionTag = ActivityTestTags.DONE,
+        modifier = modifier,
+    )
+}
+
+object ActivityTestTags {
+    const val AGAIN = "activity_again"
+    const val DONE = "activity_done"
 }

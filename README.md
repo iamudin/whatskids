@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 3 (Learning)**.
+Package: `com.whatskids.tv`. Status: **Phase 4 (Games)**.
 
 ## Menjalankan
 
@@ -29,6 +29,8 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 - Home: header, hero, menu utama, rekomendasi sesuai usia, dan kebiasaan baik.
 - Belajar: 11 topik (huruf, angka, menghitung, warna, bentuk, hewan, suara hewan, benda, anggota tubuh,
   kendaraan, bahasa dasar), masing-masing diakhiri kuis pendek tanpa hukuman.
+- Bermain: 8 mini game (tebak gambar, tebak suara, pilih gambar, hitung benda, cocokkan warna dan bentuk,
+  puzzle, kelompokkan). Tanpa batas waktu, nyawa, atau hukuman; setiap permainan selesai memberi satu bintang.
 - Materi tersedia dalam bahasa Indonesia dan Inggris, mengikuti bahasa belajar di profil.
 - Progress per anak, baris Lanjutkan belajar, dan pelajaran yang dilanjutkan dari kartu terakhir.
 - Fokus kembali ke kartu yang sama setelah tombol Back.
@@ -38,7 +40,6 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 
 - `feature/comingsoon`: satu layar bersama untuk semua kartu yang belum dibangun, ditandai jelas di UI.
 - Tombol orang tua membuka layar sementara yang sama. Parent Mode dan PIN dibangun di Phase 8.
-- Mencocokkan dan Puzzle dibangun bersama mini games di Phase 4.
 - Suara hewan masih berupa tiruan bunyi yang diucapkan narator, bukan rekaman hewan asli.
 - Mengubah dan menghapus profil belum tersedia; keduanya masuk Parent Mode.
 

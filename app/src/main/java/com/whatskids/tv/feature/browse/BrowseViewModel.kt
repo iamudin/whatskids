@@ -1,10 +1,11 @@
-package com.whatskids.tv.feature.learning
+package com.whatskids.tv.feature.browse
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.whatskids.tv.core.common.Logger
+import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogRow
 import com.whatskids.tv.domain.model.ChildProfile
 import com.whatskids.tv.domain.repository.ProfileRepository
@@ -18,45 +19,52 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-sealed interface LearningUiState {
-    data object Loading : LearningUiState
-    data object Error : LearningUiState
-    data class Ready(val nickname: String, val rows: List<CatalogRow>) : LearningUiState
+sealed interface BrowseUiState {
+    data object Loading : BrowseUiState
+    data object Error : BrowseUiState
+    data class Ready(val section: CatalogId, val nickname: String, val rows: List<CatalogRow>) : BrowseUiState
 }
 
-class LearningViewModel(
+/** Layar daftar untuk satu bagian menu utama, misalnya Belajar atau Bermain. */
+class BrowseViewModel(
     profileId: Long,
+    sectionKey: String,
     profiles: ProfileRepository,
     catalogRows: ObserveCatalogRowsUseCase,
     logger: Logger,
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<LearningUiState> = profiles.observeProfile(profileId)
-        .flatMapLatest { profile -> readyState(profile, catalogRows) }
+    val uiState: StateFlow<BrowseUiState> = profiles.observeProfile(profileId)
+        .flatMapLatest { profile -> readyState(CatalogId.fromKey(sectionKey), profile, catalogRows) }
         .catch { cause ->
-            logger.error("Gagal memuat daftar topik", cause)
-            emit(LearningUiState.Error)
+            logger.error("Gagal memuat isi bagian $sectionKey", cause)
+            emit(BrowseUiState.Error)
         }
-        .stateInViewModel(this, LearningUiState.Loading)
+        .stateInViewModel(this, BrowseUiState.Loading)
 
-    private fun readyState(profile: ChildProfile?, rows: ObserveCatalogRowsUseCase): Flow<LearningUiState> =
-        if (profile == null) {
-            flowOf(LearningUiState.Error)
+    private fun readyState(
+        section: CatalogId?,
+        profile: ChildProfile?,
+        rows: ObserveCatalogRowsUseCase,
+    ): Flow<BrowseUiState> =
+        if (section == null || profile == null) {
+            flowOf(BrowseUiState.Error)
         } else {
-            rows.learning(profile).map {
-                if (it.isEmpty()) LearningUiState.Error else LearningUiState.Ready(profile.nickname, it)
+            rows.section(section, profile).map {
+                if (it.isEmpty()) BrowseUiState.Error else BrowseUiState.Ready(section, profile.nickname, it)
             }
         }
 
     companion object {
         fun factory(
             profileId: Long,
+            sectionKey: String,
             profiles: ProfileRepository,
             catalogRows: ObserveCatalogRowsUseCase,
             logger: Logger,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { LearningViewModel(profileId, profiles, catalogRows, logger) }
+            initializer { BrowseViewModel(profileId, sectionKey, profiles, catalogRows, logger) }
         }
     }
 }

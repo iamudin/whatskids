@@ -1,6 +1,8 @@
 package com.whatskids.tv.domain.usecase
 
+import com.whatskids.tv.domain.model.AgeGroup
 import com.whatskids.tv.domain.model.CatalogCard
+import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.CatalogItem
 import com.whatskids.tv.domain.model.CatalogKind
 import com.whatskids.tv.domain.model.CatalogRow
@@ -14,6 +16,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
 private const val MAX_CONTINUE_CARDS = 6
+
+/** Permainan yang ikut direkomendasikan di Home, di samping topik belajar. */
+private val recommendedGames = mapOf(
+    AgeGroup.TWO_TO_THREE to setOf(CatalogId.GUESS_SOUND),
+    AgeGroup.FOUR_TO_FIVE to setOf(CatalogId.MATCH_SHAPE, CatalogId.PUZZLE),
+)
+private val matchingGames =
+    setOf(CatalogId.MATCH_COLOR, CatalogId.MATCH_SHAPE, CatalogId.PUZZLE, CatalogId.SORT_OBJECTS)
 
 /**
  * Menyusun baris kartu sesuai usia dan aktivitas anak. Semua kartu berasal dari katalog
@@ -30,17 +40,31 @@ class ObserveCatalogRowsUseCase(
         listOf(
             CatalogRow(RowKind.SECTION, suitable.ofKind(CatalogKind.SECTION)),
             CatalogRow(RowKind.CONTINUE, recent.take(MAX_CONTINUE_CARDS)),
-            CatalogRow(RowKind.TOPIC, suitable.ofKind(CatalogKind.TOPIC)),
+            CatalogRow(RowKind.TOPIC, suitable.ofKind(CatalogKind.TOPIC) + suitable.recommendedGames(profile)),
             CatalogRow(RowKind.HABIT, suitable.ofKind(CatalogKind.HABIT)),
         )
     }
 
-    /** Hanya topik yang sudah bisa dimainkan; yang sesuai usia tampil lebih dulu. */
-    fun learning(profile: ChildProfile): Flow<List<CatalogRow>> = rows(profile) { cards, _ ->
+    /** Isi layar sebuah bagian di menu utama. Hanya memuat kartu yang sudah bisa dimainkan. */
+    fun section(section: CatalogId, profile: ChildProfile): Flow<List<CatalogRow>> = rows(profile) { cards, _ ->
+        val playable = cards.filter { it.item.plannedPhase == null }
+        when (section) {
+            CatalogId.LEARNING -> learningRows(playable, profile)
+            CatalogId.GAMES -> gameRows(playable)
+            else -> emptyList()
+        }
+    }
+
+    /** Topik yang sesuai usia tampil lebih dulu. */
+    private fun learningRows(cards: List<CatalogCard>, profile: ChildProfile): List<CatalogRow> {
         val (suitable, others) = cards.ofKind(CatalogKind.TOPIC)
-            .filter { it.item.plannedPhase == null }
             .partition { profile.ageGroup in it.item.ageGroups }
-        listOf(CatalogRow(RowKind.TOPIC, suitable), CatalogRow(RowKind.MORE_TOPICS, others))
+        return listOf(CatalogRow(RowKind.TOPIC, suitable), CatalogRow(RowKind.MORE_TOPICS, others))
+    }
+
+    private fun gameRows(cards: List<CatalogCard>): List<CatalogRow> {
+        val (matching, guessing) = cards.ofKind(CatalogKind.GAME).partition { it.item.id in matchingGames }
+        return listOf(CatalogRow(RowKind.GUESSING_GAME, guessing), CatalogRow(RowKind.MATCHING_GAME, matching))
     }
 
     private fun rows(
@@ -48,15 +72,20 @@ class ObserveCatalogRowsUseCase(
         build: (cards: List<CatalogCard>, recent: List<CatalogCard>) -> List<CatalogRow>,
     ): Flow<List<CatalogRow>> =
         combine(catalog.observeItems(), progress.observeProgress(profile.id)) { items, history ->
-            val cards = items.map { item -> CatalogCard(item, progressOf(item, history)) }
+            val cards = items.map { item -> card(item, history.find { it.topic == item.id }) }
             val recent = history.mapNotNull { played -> cards.find { it.item.id == played.topic } }
             build(cards, recent).filter { it.cards.isNotEmpty() }
         }
 
-    private suspend fun progressOf(item: CatalogItem, history: List<LessonProgress>): Float? {
-        val played = history.find { it.topic == item.id } ?: return null
-        return played.fraction(lessons.getLesson(item.id)?.items?.size ?: 0)
+    /** Hanya pelajaran yang punya garis kemajuan; permainan cukup menampilkan bintang. */
+    private suspend fun card(item: CatalogItem, played: LessonProgress?): CatalogCard {
+        if (played == null) return CatalogCard(item)
+        val lesson = lessons.getLesson(item.id)
+        return CatalogCard(item, lesson?.let { played.fraction(it.items.size) }, played.completions)
     }
+
+    private fun List<CatalogCard>.recommendedGames(profile: ChildProfile) =
+        filter { it.item.id in recommendedGames.getValue(profile.ageGroup) }
 
     private fun List<CatalogCard>.ofKind(kind: CatalogKind) = filter { it.item.id.kind == kind }
 }

@@ -10,14 +10,17 @@ import com.whatskids.tv.core.media.ClipSoundEffects
 import com.whatskids.tv.core.media.Narrator
 import com.whatskids.tv.core.media.SoundEffects
 import com.whatskids.tv.core.media.TvNarrator
+import com.whatskids.tv.data.local.content.gameContent
 import com.whatskids.tv.data.repository.LocalCatalogRepository
 import com.whatskids.tv.data.repository.LocalLessonRepository
 import com.whatskids.tv.data.repository.RoomProfileRepository
 import com.whatskids.tv.data.repository.RoomProgressRepository
+import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.repository.CatalogRepository
 import com.whatskids.tv.domain.repository.LessonRepository
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.ProgressRepository
+import com.whatskids.tv.domain.usecase.GameBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,6 +34,8 @@ interface AppContainer {
     val progressRepository: ProgressRepository
     val narrator: Narrator
     val soundEffects: SoundEffects
+
+    suspend fun createGameBuilder(): GameBuilder
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -59,5 +64,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val soundEffects: SoundEffects by lazy {
         ClipSoundEffects(ClipPlayer(context, logger), audioScope)
+    }
+
+    override suspend fun createGameBuilder(): GameBuilder {
+        val sounds = checkNotNull(lessonRepository.getLesson(CatalogId.SOUNDS)) { "Materi suara hewan hilang" }
+        return GameBuilder(gameContent, sounds)
     }
 }

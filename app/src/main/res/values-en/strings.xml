@@ -64,8 +64,6 @@
     <string name="topic_letters">Letters</string>
     <string name="topic_numbers">Numbers</string>
     <string name="topic_counting">Counting</string>
-    <string name="topic_matching">Matching</string>
-    <string name="topic_puzzle">Puzzle</string>
     <string name="topic_basic_language">First words</string>
 
     <string name="habit_tidy_toys">Tidy up toys</string>
@@ -88,15 +86,27 @@
     <string name="topic_vehicles">Vehicles</string>
     <string name="row_continue">Keep learning</string>
     <string name="row_more_topics">Explore more</string>
-    <string name="learning_error">Oops, the lessons could not be opened.</string>
     <string name="lesson_repeat_hint">Press OK to hear it again</string>
     <string name="lesson_repeat">Hear it again</string>
     <string name="lesson_voice_missing">The voice for this language is not installed on this TV</string>
     <string name="lesson_quiz_title">Let us guess!</string>
     <string name="lesson_position">%1$d of %2$d</string>
-    <string name="lesson_not_found">This lesson could not be opened.</string>
     <string name="lesson_finished_title">Great job, %1$s!</string>
     <string name="lesson_finished_body">You finished %1$s.</string>
     <string name="lesson_again">Play again</string>
     <string name="lesson_done">Done</string>
+
+    <string name="game_guess_picture">Guess the picture</string>
+    <string name="game_guess_sound">Guess the sound</string>
+    <string name="game_pick_picture">Pick the picture</string>
+    <string name="game_count_objects">Count the things</string>
+    <string name="game_match_color">Match the colour</string>
+    <string name="game_match_shape">Match the shape</string>
+    <string name="game_puzzle">Puzzle</string>
+    <string name="game_sort_objects">Sort the things</string>
+    <string name="row_guessing_games">Guessing games</string>
+    <string name="row_matching_games">Match and build</string>
+    <string name="puzzle_instruction">Which piece fits?</string>
+    <string name="browse_error">Oops, this part could not be opened.</string>
+    <string name="card_stars_description">%1$d stars</string>
 </resources>

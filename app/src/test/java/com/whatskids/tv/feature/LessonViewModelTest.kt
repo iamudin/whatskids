@@ -7,6 +7,8 @@ import com.whatskids.tv.domain.model.CatalogId
 import com.whatskids.tv.domain.model.LearningLanguage
 import com.whatskids.tv.domain.model.LessonProgress
 import com.whatskids.tv.domain.model.QuizBuilder
+import com.whatskids.tv.feature.choice.ActivityAudio
+import com.whatskids.tv.feature.choice.PRAISE_DURATION_MS
 import com.whatskids.tv.feature.lesson.LessonSources
 import com.whatskids.tv.feature.lesson.LessonUiState
 import com.whatskids.tv.feature.lesson.LessonViewModel
@@ -82,8 +84,8 @@ class LessonViewModelTest {
     fun wrongAnswerInvitesARetryWithoutEndingTheQuestion() = runTest {
         val viewModel = lesson("colors")
         viewModel.skipToQuiz()
-        val question = viewModel.quiz().question
-        val wrong = question.options.first { it.id != question.target.id }
+        val round = viewModel.quiz().round
+        val wrong = round.options.first { it.id != round.answerId }
 
         viewModel.onAnswer(wrong.id)
 
@@ -93,7 +95,7 @@ class LessonViewModelTest {
         assertEquals(setOf(wrong.id), state.triedIds)
         assertEquals("Coba lagi, ya!", state.feedback)
         assertEquals(listOf(SoundEffect.TRY_AGAIN), effects.played)
-        assertEquals(question.target.prompt.id, narrator.lastLines.last().text)
+        assertEquals(round.prompt.id, narrator.lastLines.last().text)
     }
 
     @Test
@@ -118,7 +120,7 @@ class LessonViewModelTest {
     fun repeatedOkOnTheRightAnswerCountsOnce() = runTest {
         val viewModel = lesson("colors")
         viewModel.skipToQuiz()
-        val target = viewModel.quiz().question.target.id
+        val target = viewModel.quiz().round.answerId
         repeat(3) { viewModel.onAnswer(target) }
 
         assertEquals(1, effects.played.count { it == SoundEffect.CORRECT })
@@ -166,15 +168,14 @@ class LessonViewModelTest {
         profileId = profileId,
         topicKey = topicKey,
         sources = LessonSources(FakeProfileRepository(listOf(childProfile(1, age))), LocalLessonRepository(), progress),
-        narrator = narrator,
-        effects = effects,
+        audio = ActivityAudio(narrator, effects),
         quizBuilder = QuizBuilder(Random(7)),
         logger = logger,
     )
 
     private fun LessonViewModel.exploring() = uiState.value as LessonUiState.Exploring
 
-    private fun LessonViewModel.quiz() = uiState.value as LessonUiState.Quiz
+    private fun LessonViewModel.quiz() = (uiState.value as LessonUiState.Quiz).choice
 
     private fun LessonViewModel.skipToQuiz() {
         while (uiState.value is LessonUiState.Exploring) onNext()
@@ -182,8 +183,8 @@ class LessonViewModelTest {
 
     private fun TestScope.finishQuiz(viewModel: LessonViewModel) {
         repeat(viewModel.quiz().total) {
-            viewModel.onAnswer(viewModel.quiz().question.target.id)
-            advanceTimeBy(LessonViewModel.PRAISE_DURATION_MS + 1)
+            viewModel.onAnswer(viewModel.quiz().round.answerId)
+            advanceTimeBy(PRAISE_DURATION_MS + 1)
             runCurrent()
         }
     }
