@@ -27,14 +27,14 @@ class LocalCatalogRepository : CatalogRepository {
         topic(CatalogId.SOUNDS, AgeGroup.TWO_TO_THREE),
         topic(CatalogId.ANIMALS, AgeGroup.TWO_TO_THREE),
         topic(CatalogId.OBJECTS, AgeGroup.TWO_TO_THREE),
-        CatalogItem(CatalogId.BODY, plannedPhase = null),
-        CatalogItem(CatalogId.VEHICLES, plannedPhase = null),
         topic(CatalogId.LETTERS, AgeGroup.FOUR_TO_FIVE),
         topic(CatalogId.NUMBERS, AgeGroup.FOUR_TO_FIVE),
         topic(CatalogId.COUNTING, AgeGroup.FOUR_TO_FIVE),
         topic(CatalogId.MATCHING, AgeGroup.FOUR_TO_FIVE, plannedPhase = 4),
         topic(CatalogId.PUZZLE, AgeGroup.FOUR_TO_FIVE, plannedPhase = 4),
         topic(CatalogId.BASIC_LANGUAGE, AgeGroup.FOUR_TO_FIVE),
+        CatalogItem(CatalogId.BODY, plannedPhase = null),
+        CatalogItem(CatalogId.VEHICLES, plannedPhase = null),
     )
 
     private val habits = CatalogId.entries

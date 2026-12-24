@@ -1,7 +1,7 @@
 # WhatsKids
 
 SuperApp edukasi dan hiburan anak usia 2–5 tahun untuk Android TV / Google TV.
-Package: `com.whatskids.tv`. Status: **Phase 2 (Home & Navigation)**.
+Package: `com.whatskids.tv`. Status: **Phase 3 (Learning)**.
 
 ## Menjalankan
 
@@ -27,6 +27,10 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 - Splash, Welcome, pemilihan profil, dan formulir profil anak empat langkah dengan keyboard huruf sendiri.
 - Sampai 5 profil anak, tersimpan hanya di TV (Room). Tanpa login.
 - Home: header, hero, menu utama, rekomendasi sesuai usia, dan kebiasaan baik.
+- Belajar: 11 topik (huruf, angka, menghitung, warna, bentuk, hewan, suara hewan, benda, anggota tubuh,
+  kendaraan, bahasa dasar), masing-masing diakhiri kuis pendek tanpa hukuman.
+- Materi tersedia dalam bahasa Indonesia dan Inggris, mengikuti bahasa belajar di profil.
+- Progress per anak, baris Lanjutkan belajar, dan pelajaran yang dilanjutkan dari kartu terakhir.
 - Fokus kembali ke kartu yang sama setelah tombol Back.
 - Antarmuka selalu berbahasa Indonesia. Teks Inggris di `values-en` disiapkan untuk pilihan bahasa di Phase 8.
 
@@ -34,8 +38,27 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 
 - `feature/comingsoon`: satu layar bersama untuk semua kartu yang belum dibangun, ditandai jelas di UI.
 - Tombol orang tua membuka layar sementara yang sama. Parent Mode dan PIN dibangun di Phase 8.
-- Baris Continue Learning belum tampil karena belum ada aktivitas nyata untuk dilanjutkan (Phase 3).
+- Mencocokkan dan Puzzle dibangun bersama mini games di Phase 4.
+- Suara hewan masih berupa tiruan bunyi yang diucapkan narator, bukan rekaman hewan asli.
 - Mengubah dan menghapus profil belum tersedia; keduanya masuk Parent Mode.
+
+## Menambahkan rekaman suara
+
+Semua kalimat dibacakan suara bawaan TV. Rekaman bisa menggantikannya satu per satu tanpa mengubah kode:
+letakkan file `.mp3`, `.m4a`, atau `.wav` di folder berikut, lalu build ulang.
+
+```
+app/src/main/assets/audio/id/   rekaman bahasa Indonesia
+app/src/main/assets/audio/en/   rekaman bahasa Inggris
+```
+
+| Dipakai untuk | Pola nama | Contoh |
+|---|---|---|
+| Membacakan kartu | `{topik}_{item}` | `letters_a.mp3`, `sounds_cat.mp3`, `colors_red.mp3` |
+| Pertanyaan kuis | `{topik}_{item}_tanya` | `colors_red_tanya.mp3` |
+
+Nama topik ada di `CatalogItem.kt`, nama item di `data/local/content/`. Pakai hanya rekaman yang Anda buat
+sendiri atau yang lisensinya mengizinkan. Efek suara di `audio/fx` dibuat khusus untuk proyek ini.
 
 ## Struktur
 
@@ -43,14 +66,15 @@ Android TV, menguji D-pad, dan menyimpan screenshot. Hasilnya ada di tab Actions
 core/common         Logger
 core/designsystem   tema dan komponen bersama
 core/database       database Room
+core/media          pemutar klip, efek suara, dan narator
 core/navigation     rute dan NavHost
 domain              model dan interface repository, tanpa kode Android
-data                entity, DAO, dan implementasi repository
+data                entity, DAO, materi belajar, dan implementasi repository
 di                  AppContainer
 feature/*           satu folder per layar: UiState, ViewModel, Screen
 ```
 
-Paket yang belum punya isi sengaja tidak dibuat: `core/media` (Phase 3), `core/network` (Phase 7),
+Paket yang belum punya isi sengaja tidak dibuat: `core/network` (Phase 7)
 dan `feature/parental` (Phase 8).
 
 ## Keputusan arsitektur
@@ -63,7 +87,9 @@ dan `feature/parental` (Phase 8).
 | `LazyRow` dari Compose Foundation | Versi `tv-foundation` sudah deprecated | `tv-foundation` tidak dibutuhkan |
 | Room dipakai sejak Phase 2 | Profil anak harus tersimpan, dan Room memang database akhirnya | Tidak perlu memindahkan data di Phase 7. Setiap perubahan tabel butuh migrasi, skemanya ada di `app/schemas` |
 | Id profil dibawa oleh rute Home | Tidak ada status "profil aktif" global yang bisa tidak sinkron | Layar yang butuh profil menerima id lewat rute |
-| Firebase dan Media3 belum ditambahkan | Belum ada kode yang memakainya | Ditambahkan pada fasenya |
+| Materi belajar ditulis sebagai data Kotlin | Bisa dipakai tanpa internet dan salah ketik ketahuan saat build | Menambah materi butuh build ulang sampai katalog Firestore hadir di Phase 7 |
+| Narator memakai suara TV, rekaman opsional | Aplikasi langsung bersuara tanpa menunggu ratusan rekaman | Kualitas suara bergantung pada TV; bila tidak ada, layar menampilkan keterangan |
+| Firebase belum ditambahkan | Belum ada kode yang memakainya | Ditambahkan di Phase 7 |
 | minSdk 26 | Adaptive icon dan perilaku Keystore yang lebih seragam | TV Android 7 ke bawah tidak didukung |
 
 AGP dikunci di 9.4.1, bukan 9.5, karena Kotlin 2.5.0 baru mendukung AGP sampai 9.4.1.
