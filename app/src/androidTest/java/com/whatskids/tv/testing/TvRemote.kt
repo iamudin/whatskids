@@ -30,6 +30,15 @@ class TvRemote {
         if (!waitFor(By.text(text))) fail("Teks '$text' tidak tampil, ${describeFocus()}")
     }
 
+    /** Untuk elemen berbentuk lingkaran: bila terpotong tepi layar, tinggi dan lebarnya berbeda. */
+    fun assertCircleNotClipped(tag: String) = also {
+        if (!waitFor(By.res(tag))) fail("Elemen '$tag' tidak tampil")
+        SystemClock.sleep(ANIMATION_MS)
+        clearAccessibilityCache()
+        val bounds = device.findObject(By.res(tag)).visibleBounds
+        if (bounds.width() != bounds.height()) fail("Elemen '$tag' terpotong: $bounds")
+    }
+
     /** Menunggu sampai yang fokus adalah salah satu [tags], lalu mengembalikannya. */
     fun awaitFocusIn(tags: List<String>): String {
         val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS

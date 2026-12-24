@@ -99,6 +99,7 @@ class RemoteNavigationTest {
     @Test
     fun everyCardOnHomeIsReachable() {
         openHome(AgeGroup.TWO_TO_THREE)
+        remote.assertCircleNotClipped(HomeTestTags.PROFILE)
         val topics = listOf(
             CatalogId.COLORS, CatalogId.SHAPES, CatalogId.SOUNDS, CatalogId.ANIMALS, CatalogId.OBJECTS,
         )
@@ -108,6 +109,10 @@ class RemoteNavigationTest {
                 visitWholeRow(row)
                 remote.capture("8-home-baris-${index + 1}")
             }
+
+        // Naik sampai atas harus menampilkan header secara utuh lagi.
+        repeat(4) { remote.up() }
+        remote.assertFocused(HomeTestTags.PROFILE).assertCircleNotClipped(HomeTestTags.PARENT)
     }
 
     @Test

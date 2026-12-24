@@ -1,5 +1,7 @@
 package com.whatskids.tv.feature.home
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,10 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,32 +52,41 @@ fun HomeScreen(viewModel: HomeViewModel, actions: HomeActions) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HomeContent(state: HomeUiState.Ready, actions: HomeActions) {
     val focus = rememberFocusMemory(defaultTag = HomeTestTags.START)
     val horizontalSafeArea = Modifier.padding(horizontal = WhatsKidsDimens.SafeHorizontal)
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = WhatsKidsDimens.SafeVertical),
-        verticalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceMedium),
-    ) {
-        item(key = "header") {
-            HomeHeader(state.profile, focus, actions, horizontalSafeArea)
-        }
-        item(key = "hero") {
-            HeroBanner(
-                focus = focus,
-                onStart = { actions.onOpenItem(CatalogId.LEARNING) },
-                modifier = horizontalSafeArea,
-            )
-        }
-        items(items = state.rows, key = { it.kind.name }) { row ->
-            HomeCatalogRow(
-                row = row,
-                nickname = state.profile.nickname,
-                focus = focus,
-                onOpenItem = actions.onOpenItem,
-            )
+    val density = LocalDensity.current
+    val columnScroll = remember(density) { HomeScrollSpec(density) }
+    val rowScroll = LocalBringIntoViewSpec.current
+    CompositionLocalProvider(LocalBringIntoViewSpec provides columnScroll) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(vertical = WhatsKidsDimens.SafeVertical),
+            verticalArrangement = Arrangement.spacedBy(WhatsKidsDimens.SpaceMedium),
+        ) {
+            item(key = "header") {
+                HomeHeader(state.profile, focus, actions, horizontalSafeArea)
+            }
+            item(key = "hero") {
+                HeroBanner(
+                    focus = focus,
+                    onStart = { actions.onOpenItem(CatalogId.LEARNING) },
+                    modifier = horizontalSafeArea,
+                )
+            }
+            items(items = state.rows, key = { it.kind.name }) { row ->
+                // Baris horizontal tetap memakai cara menggulir bawaan TV.
+                CompositionLocalProvider(LocalBringIntoViewSpec provides rowScroll) {
+                    HomeCatalogRow(
+                        row = row,
+                        nickname = state.profile.nickname,
+                        focus = focus,
+                        onOpenItem = actions.onOpenItem,
+                    )
+                }
+            }
         }
     }
 }

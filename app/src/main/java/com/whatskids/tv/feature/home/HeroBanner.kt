@@ -31,7 +31,7 @@ internal fun HeroBanner(focus: FocusMemory, onStart: () -> Unit, modifier: Modif
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(204.dp)
+            .height(184.dp)
             .background(background, MaterialTheme.shapes.extraLarge)
             .padding(horizontal = 40.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(36.dp),
@@ -40,7 +40,7 @@ internal fun HeroBanner(focus: FocusMemory, onStart: () -> Unit, modifier: Modif
         Image(
             painter = painterResource(R.drawable.ic_bimo),
             contentDescription = stringResource(R.string.bimo_description),
-            modifier = Modifier.height(180.dp),
+            modifier = Modifier.height(160.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
