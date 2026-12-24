@@ -103,8 +103,11 @@ class ObserveCatalogRowsUseCase(private val sources: CatalogSources) {
 
     private fun videoRows(cards: List<CatalogCard>, history: History): List<CatalogRow> {
         val favorites = history.videos.filter { it.isFavorite }.map { it.video }
-        return listOf(CatalogRow(RowKind.FAVORITE_VIDEO, cards.filter { it.item.id in favorites })) +
-            cards.split(RowKind.LEARNING_VIDEO, RowKind.CALM_VIDEO) { it.item.id !in calmVideos }
+        val (picked, builtIn) = cards.partition { it.item.cloud != null }
+        return listOf(
+            CatalogRow(RowKind.FAVORITE_VIDEO, cards.filter { it.item.id in favorites }),
+            CatalogRow(RowKind.PICKED_VIDEO, picked),
+        ) + builtIn.split(RowKind.LEARNING_VIDEO, RowKind.CALM_VIDEO) { it.item.id !in calmVideos }
     }
 
     private fun rows(
@@ -117,8 +120,12 @@ class ObserveCatalogRowsUseCase(private val sources: CatalogSources) {
         sources.habits.observeChecks(profile.id),
     ) { items, lessons, videos, habits ->
         val history = History(lessons, videos, habits)
-        build(items.map { card(it, history) }, history).filter { it.cards.isNotEmpty() }
+        build(items.filter { it.suits(profile) }.map { card(it, history) }, history).filter { it.cards.isNotEmpty() }
     }
+
+    /** Isi bawaan selalu ada. Isi dari cloud hanya tampil bila usia dan bahasanya cocok. */
+    private fun CatalogItem.suits(profile: ChildProfile): Boolean =
+        cloud == null || (profile.ageGroup in ageGroups && (cloud.language ?: profile.language) == profile.language)
 
     /** Pelajaran, cerita, dan video punya garis kemajuan; permainan cukup menampilkan bintang. */
     private suspend fun card(item: CatalogItem, history: History): CatalogCard = when (item.id.kind) {

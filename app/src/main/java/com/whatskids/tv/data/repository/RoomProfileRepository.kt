@@ -9,8 +9,11 @@ import com.whatskids.tv.domain.repository.ProfileRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Profil anak hanya tersimpan di TV ini. Sinkronisasi ke akun orang tua menyusul di Phase 7. */
-class RoomProfileRepository(private val dao: ProfileDao) : ProfileRepository {
+/** Profil anak tersimpan di TV ini, dan hanya disalin ke cloud bila orang tua masuk akun. */
+class RoomProfileRepository(
+    private val dao: ProfileDao,
+    private val now: () -> Long = System::currentTimeMillis,
+) : ProfileRepository {
 
     override fun observeProfiles(): Flow<List<ChildProfile>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
@@ -18,5 +21,7 @@ class RoomProfileRepository(private val dao: ProfileDao) : ProfileRepository {
     override fun observeProfile(id: Long): Flow<ChildProfile?> =
         dao.observeById(id).map { it?.toDomain() }
 
-    override suspend fun addProfile(profile: NewChildProfile): Long = dao.insert(profile.toEntity())
+    override suspend fun addProfile(profile: NewChildProfile): Long = dao.insert(profile.toEntity(now()))
+
+    override suspend fun deleteProfile(id: Long) = dao.delete(id)
 }

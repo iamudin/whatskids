@@ -1,5 +1,6 @@
 package com.whatskids.tv.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -24,6 +25,7 @@ data class HabitCheckEntity(
     val profileId: Long,
     val habitKey: String,
     val epochDay: Long,
+    @ColumnInfo(defaultValue = "0") val isSynced: Boolean = false,
 )
 
 @Dao

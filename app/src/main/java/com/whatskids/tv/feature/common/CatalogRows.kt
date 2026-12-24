@@ -90,9 +90,10 @@ private fun CardRow(
                 val tag = catalogCardTag(row.kind, card.item.id)
                 val visuals = card.item.id.visuals()
                 WkPictureCard(
-                    label = stringResource(visuals.titleRes),
+                    label = card.item.cloud?.title ?: stringResource(visuals.titleRes),
                     illustration = visuals.illustrationRes,
                     color = visuals.color,
+                    photo = rememberCardPhoto(card.item.cloud?.thumbnailFile),
                     onClick = { onOpenItem(card.item) },
                     onFocused = { focus.onFocused(tag) },
                     progress = card.progress,
@@ -121,6 +122,7 @@ private fun rowTitle(kind: RowKind, nickname: String): String = when (kind) {
     RowKind.COLORING -> stringResource(R.string.row_coloring)
     RowKind.STUDIO -> stringResource(R.string.row_studio)
     RowKind.FAVORITE_VIDEO -> stringResource(R.string.row_favorite_videos)
+    RowKind.PICKED_VIDEO -> stringResource(R.string.row_picked_videos)
     RowKind.LEARNING_VIDEO -> stringResource(R.string.row_learning_videos)
     RowKind.CALM_VIDEO -> stringResource(R.string.row_calm_videos)
     RowKind.MOVE -> stringResource(R.string.row_move)

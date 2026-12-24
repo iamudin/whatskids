@@ -39,8 +39,13 @@ private const val RESUME_MARGIN_MS = 3_000L
 sealed interface VideoUiState {
     data object Loading : VideoUiState
     data object NotFound : VideoUiState
+
+    /** Videonya ada, tetapi belum diunduh dan internet tidak tersedia. */
+    data object Unreachable : VideoUiState
     data class Watching(
         val video: CatalogId,
+        /** Hanya terisi untuk video dari cloud. */
+        val title: String? = null,
         val playback: PlaybackState = PlaybackState(),
         val isFavorite: Boolean = false,
         val hasSubtitles: Boolean = false,
@@ -48,7 +53,7 @@ sealed interface VideoUiState {
         val areControlsVisible: Boolean = true,
     ) : VideoUiState
 
-    data class Finished(val video: CatalogId, val nickname: String) : VideoUiState
+    data class Finished(val video: CatalogId, val nickname: String, val title: String? = null) : VideoUiState
 }
 
 /** Tempat data video dibaca dan disimpan. */
@@ -154,12 +159,13 @@ class VideoViewModel(
             watch(opened, resumePosition(historyOf(video.id)))
             viewModelScope.launch { followPlayback(opened) }
         }
-        if (!isOpened) _uiState.value = VideoUiState.NotFound
+        if (!isOpened) _uiState.value = VideoUiState.Unreachable
     }
 
     private suspend fun watch(session: Session, startPositionMs: Long) {
         _uiState.value = VideoUiState.Watching(
             video = session.video.id,
+            title = session.video.title,
             isFavorite = historyOf(session.video.id)?.isFavorite ?: false,
             hasSubtitles = session.profile.language in session.video.subtitles,
         )
@@ -187,7 +193,7 @@ class VideoViewModel(
     }
 
     private suspend fun finish(session: Session) {
-        _uiState.value = VideoUiState.Finished(session.video.id, session.profile.nickname)
+        _uiState.value = VideoUiState.Finished(session.video.id, session.profile.nickname, session.video.title)
         attempt("menyimpan video selesai") { sources.history.recordFinished(profileId, session.video.id) }
     }
 

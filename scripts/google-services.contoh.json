@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "0",
+    "project_id": "demo-whatskids",
+    "storage_bucket": "demo-whatskids.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:0:android:0",
+        "android_client_info": { "package_name": "com.whatskids.tv" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "contoh-bukan-kunci-sungguhan" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

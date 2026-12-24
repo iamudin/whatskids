@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// Semua yang tidak disebut di sini ditolak.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Custom claim "admin" hanya bisa dipasang lewat Admin SDK, tidak pernah dari aplikasi TV.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    function isParent(parentUid) {
+      return request.auth != null && request.auth.uid == parentUid;
+    }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function isCount(value) {
+      return value is int && value >= 0;
+    }
+
+    // --- Katalog: umum hanya membaca yang sudah dipublikasikan ---
+
+    match /contents/{contentId} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow create, update: if isAdmin() && isContent(contentId, request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    function isContent(contentId, data) {
+      return data.keys().hasOnly([
+          'title', 'description', 'category', 'ageMin', 'ageMax', 'contentType', 'thumbnail', 'mediaUrl',
+          'language', 'duration', 'isOffline', 'isPublished', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll([
+          'title', 'ageMin', 'ageMax', 'contentType', 'thumbnail', 'mediaUrl', 'language',
+          'isOffline', 'isPublished', 'sortOrder', 'updatedAt'])
+        && isText(data.title, 60)
+        && data.ageMin is int && data.ageMax is int && data.ageMin >= 2 && data.ageMax >= data.ageMin
+        && data.contentType == 'video'
+        && data.thumbnail.matches('contents/' + contentId + '/[A-Za-z0-9_.-]+')
+        && data.mediaUrl.matches('contents/' + contentId + '/[A-Za-z0-9_.-]+')
+        && data.language in ['id', 'en', 'all']
+        && data.isOffline is bool
+        && data.isPublished is bool
+        && data.sortOrder is int
+        && data.updatedAt is timestamp;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // --- Data keluarga: hanya akun orang tuanya sendiri ---
+
+    match /parents/{parentUid}/children/{childId} {
+      allow read, delete: if isParent(parentUid);
+      allow create, update: if isParent(parentUid) && childId.size() <= 64 && isChild(request.resource.data);
+
+      match /progress/{progressId} {
+        allow read, delete: if isParent(parentUid);
+        allow create, update: if isParent(parentUid)
+          && progressId.size() <= 120
+          && isProgress(request.resource.data);
+      }
+    }
+
+    // hasOnly menolak data lain, misalnya nama lengkap atau tanggal lahir anak.
+    function isChild(data) {
+      return data.keys().hasOnly(['nickname', 'avatar', 'ageGroup', 'language', 'updatedAt'])
+        && data.keys().hasAll(['nickname', 'avatar', 'ageGroup', 'language', 'updatedAt'])
+        && isText(data.nickname, 12)
+        && isText(data.avatar, 20)
+        && data.ageGroup in ['2-3', '4-5']
+        && data.language in ['id', 'en']
+        && isCount(data.updatedAt);
+    }
+
+    function isProgress(data) {
+      return data.keys().hasOnly([
+          'kind', 'itemKey', 'epochDay', 'lastIndex', 'seenCount', 'completions', 'positionMs',
+          'durationMs', 'isFavorite', 'updatedAt', 'syncedAt'])
+        && data.kind in ['lesson', 'video', 'habit']
+        && isText(data.itemKey, 80)
+        && isCount(data.epochDay)
+        && isCount(data.lastIndex)
+        && isCount(data.seenCount)
+        && isCount(data.completions)
+        && isCount(data.positionMs)
+        && isCount(data.durationMs)
+        && data.isFavorite is bool
+        && isCount(data.updatedAt)
+        && data.syncedAt == request.time;
+    }
+  }
+}

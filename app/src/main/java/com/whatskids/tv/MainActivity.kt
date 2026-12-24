@@ -11,6 +11,8 @@ import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
+    private val container by lazy { (application as WhatsKidsApplication).container }
+
     /**
      * Antarmuka selalu berbahasa Indonesia, apa pun bahasa perangkatnya.
      * Pilihan bahasa antarmuka menyusul di Parent Mode (Phase 8).
@@ -26,12 +28,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = (application as WhatsKidsApplication).container
         setContent {
             WhatsKidsTheme {
                 WhatsKidsNavHost(container = container)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        container.sync?.request()
+    }
+
+    /** Kemajuan terakhir ikut tersalin sebelum aplikasi ditinggalkan. */
+    override fun onStop() {
+        container.sync?.request()
+        super.onStop()
     }
 
     private companion object {

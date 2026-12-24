@@ -12,7 +12,15 @@ import com.whatskids.tv.core.media.Narrator
 import com.whatskids.tv.core.media.SoundEffects
 import com.whatskids.tv.core.media.TvNarrator
 import com.whatskids.tv.core.media.VideoPlayer
+import com.whatskids.tv.core.network.observeOnline
 import com.whatskids.tv.data.local.content.gameContent
+import com.whatskids.tv.data.remote.FirebaseAccountRepository
+import com.whatskids.tv.data.remote.FirebaseServices
+import com.whatskids.tv.data.remote.FirestoreCatalogCloud
+import com.whatskids.tv.data.remote.FirestoreFamilyCloud
+import com.whatskids.tv.data.remote.StorageCloudFiles
+import com.whatskids.tv.data.repository.CombinedCatalogRepository
+import com.whatskids.tv.data.repository.CombinedVideoRepository
 import com.whatskids.tv.data.repository.LocalCatalogRepository
 import com.whatskids.tv.data.repository.LocalLessonRepository
 import com.whatskids.tv.data.repository.LocalMoveRepository
@@ -23,7 +31,12 @@ import com.whatskids.tv.data.repository.RoomHabitRepository
 import com.whatskids.tv.data.repository.RoomProfileRepository
 import com.whatskids.tv.data.repository.RoomProgressRepository
 import com.whatskids.tv.data.repository.RoomVideoHistoryRepository
+import com.whatskids.tv.data.repository.UnavailableAccountRepository
+import com.whatskids.tv.data.sync.CatalogSync
+import com.whatskids.tv.data.sync.FamilySync
+import com.whatskids.tv.data.sync.SyncCoordinator
 import com.whatskids.tv.domain.model.CatalogId
+import com.whatskids.tv.domain.repository.AccountRepository
 import com.whatskids.tv.domain.repository.ArtworkRepository
 import com.whatskids.tv.domain.repository.CatalogRepository
 import com.whatskids.tv.domain.repository.HabitRepository
@@ -35,6 +48,7 @@ import com.whatskids.tv.domain.repository.StoryRepository
 import com.whatskids.tv.domain.repository.VideoHistoryRepository
 import com.whatskids.tv.domain.repository.VideoRepository
 import com.whatskids.tv.domain.usecase.GameBuilder
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -52,8 +66,12 @@ interface AppContainer {
     val habitRepository: HabitRepository
     val profileRepository: ProfileRepository
     val progressRepository: ProgressRepository
+    val accountRepository: AccountRepository
     val narrator: Narrator
     val soundEffects: SoundEffects
+
+    /** Null bila aplikasi dibangun tanpa konfigurasi Firebase. */
+    val sync: SyncCoordinator?
 
     /** Untuk pekerjaan pendek yang harus selesai walaupun layarnya sudah ditutup. */
     val appScope: CoroutineScope
@@ -71,7 +89,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val logger: Logger = AndroidLogger(isDebug = BuildConfig.DEBUG)
 
-    override val catalogRepository: CatalogRepository by lazy { LocalCatalogRepository() }
+    override val catalogRepository: CatalogRepository by lazy {
+        CombinedCatalogRepository(LocalCatalogRepository(), database.cloudVideoDao())
+    }
 
     override val lessonRepository: LessonRepository by lazy { LocalLessonRepository() }
 
@@ -79,7 +99,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val artworkRepository: ArtworkRepository by lazy { RoomArtworkRepository(database.artworkDao()) }
 
-    override val videoRepository: VideoRepository by lazy { LocalVideoRepository() }
+    override val videoRepository: VideoRepository by lazy {
+        val builtIn = LocalVideoRepository()
+        firebase?.let { CombinedVideoRepository(builtIn, database.cloudVideoDao(), StorageCloudFiles(it.storage)) } ?: builtIn
+    }
 
     override val videoHistoryRepository: VideoHistoryRepository by lazy {
         RoomVideoHistoryRepository(database.videoProgressDao())
@@ -93,6 +116,42 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val progressRepository: ProgressRepository by lazy {
         RoomProgressRepository(database.lessonProgressDao())
+    }
+
+    private val firebase: FirebaseServices? by lazy { FirebaseServices.createOrNull(context) }
+
+    private val familySync: FamilySync? by lazy {
+        firebase?.let { FamilySync(database.syncDao(), FirestoreFamilyCloud(it.firestore)) }
+    }
+
+    override val accountRepository: AccountRepository by lazy {
+        firebase?.let {
+            FirebaseAccountRepository(
+                auth = it.auth,
+                logger = logger,
+                eraseData = checkNotNull(familySync)::eraseAccount,
+            )
+        } ?: UnavailableAccountRepository()
+    }
+
+    override val sync: SyncCoordinator? by lazy {
+        firebase?.let {
+            SyncCoordinator(
+                account = accountRepository,
+                isOnline = observeOnline(context),
+                family = checkNotNull(familySync),
+                catalog = CatalogSync(
+                    dao = database.cloudVideoDao(),
+                    cloud = FirestoreCatalogCloud(it.firestore),
+                    files = StorageCloudFiles(it.storage),
+                    folder = File(context.filesDir, "cloud"),
+                    logger = logger,
+                    // Pilihan orang tua untuk mengunduh video hadir di Phase 8.
+                    mayDownloadVideos = { false },
+                ),
+                logger = logger,
+            ).also { coordinator -> coordinator.start(appScope) }
+        }
     }
 
     // Narasi dan efek memakai pemutar terpisah supaya bisa terdengar bersamaan.

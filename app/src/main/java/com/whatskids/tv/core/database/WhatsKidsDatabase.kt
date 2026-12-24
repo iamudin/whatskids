@@ -7,12 +7,16 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.whatskids.tv.data.local.ArtworkDao
 import com.whatskids.tv.data.local.ArtworkEntity
+import com.whatskids.tv.data.local.CloudVideoDao
+import com.whatskids.tv.data.local.CloudVideoEntity
+import com.whatskids.tv.data.local.DeletedChildEntity
 import com.whatskids.tv.data.local.HabitCheckDao
 import com.whatskids.tv.data.local.HabitCheckEntity
 import com.whatskids.tv.data.local.LessonProgressDao
 import com.whatskids.tv.data.local.LessonProgressEntity
 import com.whatskids.tv.data.local.ProfileDao
 import com.whatskids.tv.data.local.ProfileEntity
+import com.whatskids.tv.data.local.SyncDao
 import com.whatskids.tv.data.local.VideoProgressDao
 import com.whatskids.tv.data.local.VideoProgressEntity
 
@@ -23,12 +27,15 @@ import com.whatskids.tv.data.local.VideoProgressEntity
         ArtworkEntity::class,
         VideoProgressEntity::class,
         HabitCheckEntity::class,
+        CloudVideoEntity::class,
+        DeletedChildEntity::class,
     ],
-    version = 4,
+    version = 5,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
     exportSchema = true,
 )
@@ -43,6 +50,10 @@ abstract class WhatsKidsDatabase : RoomDatabase() {
     abstract fun videoProgressDao(): VideoProgressDao
 
     abstract fun habitCheckDao(): HabitCheckDao
+
+    abstract fun cloudVideoDao(): CloudVideoDao
+
+    abstract fun syncDao(): SyncDao
 
     companion object {
         fun create(context: Context): WhatsKidsDatabase =

@@ -20,6 +20,7 @@ interface LessonProgressDao {
 
     @Transaction
     suspend fun update(profileId: Long, topicKey: String, change: (LessonProgressEntity) -> LessonProgressEntity) {
-        upsert(change(find(profileId, topicKey) ?: LessonProgressEntity(profileId, topicKey)))
+        val old = find(profileId, topicKey) ?: LessonProgressEntity(profileId, topicKey)
+        upsert(change(old).copy(revision = old.revision + 1))
     }
 }
