@@ -17,6 +17,7 @@ import com.whatskids.tv.domain.model.VideoProgress
 import com.whatskids.tv.domain.repository.ProfileRepository
 import com.whatskids.tv.domain.repository.VideoHistoryRepository
 import com.whatskids.tv.domain.repository.VideoRepository
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,7 +27,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 internal const val SEEK_STEP_MS = 10_000L
@@ -75,6 +75,7 @@ class VideoViewModel(
 
     private var session: Session? = null
     private var hideControls: Job? = null
+    private var lastSavedMs = 0L
 
     private val _uiState = MutableStateFlow<VideoUiState>(VideoUiState.Loading)
     val uiState: StateFlow<VideoUiState> = _uiState.asStateFlow()
@@ -152,7 +153,6 @@ class VideoViewModel(
             val opened = Session(profile, video).also { session = it }
             watch(opened, resumePosition(historyOf(video.id)))
             viewModelScope.launch { followPlayback(opened) }
-            viewModelScope.launch { savePeriodically() }
         }
         if (!isOpened) _uiState.value = VideoUiState.NotFound
     }
@@ -181,14 +181,8 @@ class VideoViewModel(
                 finish(session)
             } else {
                 updateWatching { it.copy(playback = playback) }
+                if (abs(playback.positionMs - lastSavedMs) >= SAVE_INTERVAL_MS) savePosition()
             }
-        }
-    }
-
-    private suspend fun savePeriodically() {
-        while (viewModelScope.isActive) {
-            delay(SAVE_INTERVAL_MS)
-            if (watching()?.playback?.isPlaying == true) savePosition()
         }
     }
 
@@ -200,6 +194,7 @@ class VideoViewModel(
     private fun savePosition() {
         val state = watching() ?: return
         if (state.playback.durationMs == 0L) return
+        lastSavedMs = state.playback.positionMs
         saveScope.launch {
             attempt("menyimpan posisi video") {
                 sources.history.savePosition(
